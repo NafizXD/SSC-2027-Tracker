@@ -1,5 +1,5 @@
 /*!
- * update-loader.js · SSC Tracker dynamic update channel · v1.1
+ * update-loader.js · SSC Tracker dynamic update channel · v1.25
  * ------------------------------------------------------------------
  * v1.0 : fetches updateindex.html and injects HTML/CSS/JS at runtime.
  * v1.1 : + ADMIN TEST-MODE GUARD — when the database is NOT configured
@@ -8,11 +8,52 @@
  *        so you can test the HTML with NO login. When the database IS
  *        configured, this guard does nothing and the public never sees
  *        any admin UI (updateindex.html handles the hidden admin access).
+ * v1.25: + SERVICE-WORKER CACHE PRUNE — the site's service worker
+ *        (orbit-ssc-2027-shell-v2) is CACHE-FIRST for every same-origin
+ *        GET and had stored updateindex.html / sitedeck.html / the loader
+ *        itself, so freshly deployed packs never reached the browser.
+ *        On every page load (and after every successful pack injection)
+ *        this loader deletes exactly those entries from every Cache
+ *        Storage bucket, so the next request for them goes to the
+ *        network. index.html and the app shell stay cached (offline
+ *        behaviour unchanged). Replace this file at the repo root ONCE;
+ *        from then on every future pack update propagates by itself.
  *
- * ONE-TIME HOOK (paste once in index.html, just before </body>):
+ * ONE-TIME HOOK (already in your index.html, just before </body>):
  *   <div id="update-slot"></div>
  *   <script src="update-loader.js"></script>
  */
+
+/* ==== PACK 1.25 · SERVICE-WORKER CACHE PRUNE (runs first) ==== */
+(function () {
+  'use strict';
+  window.SSC_LOADER_VERSION = '1.25';
+
+  var STALE = /updateindex\.html|sitedeck\.html|update-loader\.js/;
+
+  function prune() {
+    if (typeof caches === 'undefined') return;
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (name) {
+        return caches.open(name).then(function (cache) {
+          return cache.keys().then(function (reqs) {
+            return Promise.all(reqs.filter(function (r) {
+              return STALE.test(r.url);
+            }).map(function (r) {
+              return cache.delete(r).catch(function () {});
+            }));
+          });
+        });
+      }));
+    }).then(function () {
+      console.info('[update-loader 1.25] service-worker cache pruned for pack files');
+    }).catch(function () {});
+  }
+
+  prune();
+  document.addEventListener('updates:loaded', prune);
+  window.addEventListener('load', prune);
+})();
 
 /* ==== PACK 1.1 · ADMIN TEST-MODE GUARD (synchronous, runs before first paint) ==== */
 (function () {
