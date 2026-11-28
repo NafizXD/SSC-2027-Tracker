@@ -71,6 +71,13 @@
             chemistry-11-t10 সমাণুতা, higher-math-10-t7 বিন্যাস) and renamed
             chemistry-8-t6 (ফ্যারাডের নিয়ম = HSC ২য় পত্র). Audit payload 87→83;
             runtime scrub of stale progress entries for removed IDs.
+     v1.21→ SITEDECK TAB: a "SiteDeck" item is appended to the app's
+            WORKSPACE nav (under Leaderboard) and re-injected after every
+            sidebar re-render. Clicking it redirects straight to the
+            bundled sitedeck.html (same origin ⇒ SiteDeck keeps its own
+            localStorage, spaces, PIN and themes). Override the target from
+            cloud-config.js: window.SSC_SITEDECK = { url, newTab, label }.
+            Ships a second file: sitedeck.html at the repository root.
             • verifies app DATA against the NCTB book contents you OCR'd
             • auto-fixes wrong titles/authors + inserts the missing poem
               (রানার) at runtime — index.html still never rewritten
@@ -845,7 +852,7 @@
 
     var CARD_KEY = 'upxShowCards';
     var TAB_KEY  = 'upxAuthTabChosen';
-    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20'];
+    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21'];
 
     function cardsWanted() {
       try { return localStorage.getItem(CARD_KEY) === '1'; } catch (e) { return false; }
@@ -2779,9 +2786,168 @@
   })();
 </script>
 
-<!-- ==================== UPDATE 1.21 · paste the next section here ====================
-<section class="upx-section" data-version="1.21" id="update-1-21"> … </section>
+<!-- ==================== UPDATE 1.21 · SITEDECK LAUNCHPAD TAB ==================== -->
+<section class="upx-section" data-version="1.21" id="update-1-21">
+  <div class="upx-card">
+    <span class="upx-badge">UPDATE 1.21</span>
+    <h2>SiteDeck tab — your personal launchpad, one click away</h2>
+    <ul class="upx-glist">
+      <li><b>New sidebar tab:</b> “SiteDeck” is appended to the app’s own WORKSPACE navigation (right under Leaderboard). Because the app rebuilds the sidebar on every render, the pack re-injects the tab automatically — a MutationObserver plus a light safety interval keep it there.</li>
+      <li><b>Direct redirect:</b> clicking the tab runs <code>window.location.href = 'sitedeck.html'</code>. No intermediate page, no iframe, no popup blocker — the browser simply navigates. Same origin, so SiteDeck keeps its own storage key (<code>sitedeck:v1</code>), spaces, PIN, themes and backups.</li>
+      <li><b>SiteDeck ships as a sibling file:</b> <code>sitedeck.html</code> at the repository root — one self-contained file, no build step, no dependencies, works offline. Inside: spaces + searchable card grid, 130+ hand-drawn icons, favicons with glyph fallback, drag-to-reorder, Ctrl/⌘+K command palette, PIN lock with auto-lock, 7 themes × 12 accents × density/card/background controls, JSON export/import and a demo deck.</li>
+      <li><b>Configurable from cloud-config.js:</b> <code>window.SSC_SITEDECK = { url:'https://your-launchpad.example', newTab:false, label:'SiteDeck', chip:'NEW' }</code>. Leave it unset to use the bundled file; set <code>newTab:true</code> if you would rather it opened in a second tab.</li>
+      <li><b>Zero interference:</b> no <code>data-page</code> is registered (the app’s router whitelists five pages and would bounce an unknown one back to Overview), no app file is rewritten, no curriculum change. Totals stay <b>245 chapters / 1,595 topics / 83 audit injections</b>.</li>
+      <li><b>Self-check:</b> at boot the pack issues a HEAD request for the launchpad file; if it is missing the tab is still shown but gets an amber chip and a console warning telling you to upload <code>sitedeck.html</code>.</li>
+    </ul>
+    <p class="upx-stamp">Deploy: replace <code>updateindex.html</code> <b>and</b> add <code>sitedeck.html</code> at the repo root · no Supabase migration · no index.html change.</p>
+    <button class="upx-btn upx-sd-open" type="button">Open SiteDeck →</button>
+  </div>
+</section>
+
+<style>
+  /* ---------- UPDATE 1.21 · SiteDeck tab ---------- */
+  #nav-sitedeck { position: relative; }
+  #nav-sitedeck:hover .upx-sd-chip { filter: brightness(1.12); }
+  .upx-sd-chip { margin-left: auto; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+                 font-size: 8.5px; font-weight: 700; letter-spacing: .09em; padding: 2px 6px;
+                 border-radius: 999px; box-shadow: 0 0 0 1px rgba(99,102,241,.35), 0 6px 14px -6px rgba(99,102,241,.85); }
+  #nav-sitedeck.upx-sd-warn .upx-sd-chip { background: linear-gradient(135deg, #f59e0b, #f43f5e); }
+  .upx-sd-open { margin-top: 14px; }
+</style>
+
+<script>
+  /* ---------- UPDATE 1.21 · SiteDeck launchpad tab (sidebar inject + redirect) ---------- */
+  (function () {
+    'use strict';
+
+    var CFG_DEFAULT = { url: 'sitedeck.html', newTab: false, label: 'SiteDeck', chip: 'NEW', preflight: true };
+    var BTN_ID = 'nav-sitedeck';
+    var ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' +
+               '<rect x="3" y="3" width="7" height="7" rx="1.5"/>' +
+               '<rect x="14" y="3" width="7" height="7" rx="1.5"/>' +
+               '<rect x="3" y="14" width="7" height="7" rx="1.5"/>' +
+               '<path d="M14.5 17.5h6M17.5 14.5v6"/></svg>';
+
+    function cfg() {
+      var c = {}, k;
+      for (k in CFG_DEFAULT) if (Object.prototype.hasOwnProperty.call(CFG_DEFAULT, k)) c[k] = CFG_DEFAULT[k];
+      var o = window.SSC_SITEDECK;
+      if (o && typeof o === 'object') {
+        for (k in c) if (Object.prototype.hasOwnProperty.call(c, k) && o[k] !== undefined && o[k] !== null) c[k] = o[k];
+      }
+      return c;
+    }
+
+    /* Resolve the launchpad address against the app's own directory, so the tab
+       keeps working from a sub-path (user pages) or a custom domain alike. */
+    function targetUrl() {
+      var u = String(cfg().url || 'sitedeck.html').trim();
+      if (/^(https?:)?\/\//i.test(u) || /^[a-z][a-z0-9+.-]*:[^\s]/i.test(u)) return u;
+      try { return new URL(u.replace(/^\/+/, ''), document.baseURI || window.location.href).href; }
+      catch (e) { return u; }
+    }
+
+    /* The redirect the user asked for: click the tab -> land on SiteDeck. */
+    function openSiteDeck() {
+      var c = cfg(), url = targetUrl();
+      if (c.newTab) {
+        var w = null;
+        try { w = window.open(url, '_blank', 'noopener'); } catch (e) { w = null; }
+        if (w) return;                      /* popup blocked -> fall through */
+      }
+      window.location.href = url;
+    }
+
+    function buildButton() {
+      var c = cfg();
+      var b = document.createElement('button');
+      b.id = BTN_ID;
+      b.type = 'button';
+      b.className = 'nav-item';              /* the app's own nav styling */
+      b.setAttribute('data-sitedeck', '1');  /* NOT data-action: the app router must not see it */
+      b.title = String(c.label) + ' — opens your launchpad';
+      b.innerHTML = ICON + '<span>' + String(c.label) + '</span>' +
+                    (c.chip ? '<span class="upx-sd-chip">' + String(c.chip) + '</span>' : '');
+      return b;
+    }
+
+    function inject() {
+      var nav = document.querySelector('.primary-nav');
+      if (!nav) return false;
+      if (document.getElementById(BTN_ID)) return true;
+      nav.appendChild(buildButton());
+      return true;
+    }
+
+    var tries = 0;
+    function ensure() {
+      if (inject()) return true;
+      if (++tries < 80) setTimeout(ensure, 250);
+      return false;
+    }
+
+    /* ---- clicks: capture phase so nothing else can swallow the redirect ---- */
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var b = t && t.closest ? t.closest('#' + BTN_ID + ',[data-sitedeck]') : null;
+      if (b) { ev.preventDefault(); ev.stopPropagation(); openSiteDeck(); return; }
+      var card = t && t.closest ? t.closest('.upx-sd-open') : null;
+      if (card) { ev.preventDefault(); openSiteDeck(); }
+    }, true);
+
+    /* ---- warn (visibly + in console) if sitedeck.html was not uploaded ---- */
+    function warn(status) {
+      var b = document.getElementById(BTN_ID);
+      if (b) {
+        b.classList.add('upx-sd-warn');
+        b.title = 'SiteDeck file not reachable (' + (status || 'network error') +
+                  ') — upload sitedeck.html to the repository root';
+      }
+      console.warn('[sitedeck-1.21] ' + targetUrl() + ' not reachable (HTTP ' + (status || 'network') +
+                   ') — add sitedeck.html at the repo root, next to index.html');
+    }
+    function sameOrigin(url) {
+      try { return new URL(url, document.baseURI || window.location.href).origin === window.location.origin; }
+      catch (e) { return false; }
+    }
+    function preflight() {
+      var c = cfg();
+      if (!c.preflight || !window.fetch) return;
+      var url = targetUrl();
+      if (!sameOrigin(url)) return;          /* never probe a third-party host */
+      try {
+        fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+          if (!r || !r.ok) warn(r ? r.status : 0);
+        }).catch(function () { warn(0); });
+      } catch (e) { /* fetch unsupported / blocked — stay silent */ }
+    }
+
+    function boot() {
+      ensure();
+      /* the app re-renders the sidebar constantly — put the tab back every time */
+      try {
+        var mo = new MutationObserver(function () {
+          if (!document.getElementById(BTN_ID)) { tries = 0; inject(); }
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+      } catch (e) { /* very old browser — the interval below covers it */ }
+      setInterval(function () {
+        if (!document.getElementById(BTN_ID)) { tries = 0; ensure(); }
+      }, 2500);
+      preflight();
+      console.info('[sitedeck-1.21] SiteDeck tab ready → ' + targetUrl());
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+
+    window.SSC_SITEDECK_TAB = { open: openSiteDeck, inject: inject, ensure: ensure,
+                                url: targetUrl, config: cfg, version: '1.21' };
+  })();
+</script>
+
+<!-- ==================== UPDATE 1.22 · paste the next section here ====================
+<section class="upx-section" data-version="1.22" id="update-1-22"> … </section>
 <style> … upx- prefixed CSS … </style>
 <script> … JS … </script>
 =================================================================================== -->
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5525a2a5cc8aab8',t:'MTc5Mzc4MjAyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5525a2a5cc8aab8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
