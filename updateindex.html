@@ -118,6 +118,23 @@
                 EVERYTHING in Settings → Data.
             (5) 1.23's fixes ride along: menu no longer blurs itself and all
                 text is legible.
+     v1.26→ GLOBAL SETTINGS + GLASS v2 (cumulative over 1.25):
+            (1) the tracker's Settings dialog now wears SiteDeck's settings
+                design PERMANENTLY — centered glass card, horizontal tab bar
+                with the accent underline, uppercase group labels, SiteDeck
+                fields, selection rings and 44×25 switches. ONE design across
+                both apps. NOTHING was removed: Profile, Account, Appearance,
+                Study and Developer keep every control they had.
+            (2) overlapping features take SiteDeck's version: Appearance is
+                now SiteDeck's card/ring style, and the Liquid glass row uses
+                SiteDeck's switch.
+            (3) glass v2: drifting three-field aurora (46 s loop, still under
+                prefers-reduced-motion), film-grain layer, rim-light + sheen on
+                every panel, deeper blur hierarchy, hero glow, glowing active
+                tab/switch. Off still restores the original flat surfaces.
+            (4) SAFETY RULE: nothing in this pack can delete progress data —
+                the app store key is never cleared by pack code (guarded by
+                tests); SiteDeck's erase stays SiteDeck-only.
             • verifies app DATA against the NCTB book contents you OCR'd
             • auto-fixes wrong titles/authors + inserts the missing poem
               (রানার) at runtime — index.html still never rewritten
@@ -892,7 +909,7 @@
 
     var CARD_KEY = 'upxShowCards';
     var TAB_KEY  = 'upxAuthTabChosen';
-    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21', 'update-1-22', 'update-1-23', 'update-1-25'];
+    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21', 'update-1-22', 'update-1-23', 'update-1-25', 'update-1-26'];
 
     function cardsWanted() {
       try { return localStorage.getItem(CARD_KEY) === '1'; } catch (e) { return false; }
@@ -3408,9 +3425,607 @@
   })();
 </script>
 
-<!-- ==================== UPDATE 1.26 · paste the next section here ====================
-<section class="upx-section" data-version="1.26" id="update-1-26"> … </section>
+<!-- ==================== UPDATE 1.26 · GLOBAL SETTINGS + GLASS v2 ==================== -->
+<section class="upx-section" data-version="1.26" id="update-1-26">
+  <div class="upx-card">
+    <span class="upx-badge">UPDATE 1.26</span>
+    <h2>One settings design everywhere · glass, but better</h2>
+    <p><b>Settings went global.</b> The tracker’s Settings dialog now speaks SiteDeck’s design language —
+      a centered glass card with SiteDeck’s horizontal tab bar (accent underline on the active tab),
+      uppercase group labels, clean fields, selection rings and SiteDeck’s 44×25 switches. Open Settings on
+      either app and it feels like one product.</p>
+    <p><b>Nothing was removed.</b> My Profile, My Account, Appearance, Study and Developer Option keep every
+      control they ever had — name, about, avatar emojis &amp; upload, email/username, privacy switch, password
+      and logout, theme mode, colour palette, daily goal, planning target, redeem code, update-cards toggle and
+      diagnostics. Where the two apps overlapped, SiteDeck’s cleaner version won (Appearance cards, switches).</p>
+    <p><b>Glass v2.</b> The aurora now drifts (three colour fields on a 46-second loop, frozen if your device
+      prefers reduced motion), a whisper of film grain kills gradient banding, every panel catches a rim-light
+      and a soft sheen, blur runs in a proper hierarchy (chrome → dialogs → cards), the hero blooms with your
+      accent, and the active tab/switch glow. Settings → Appearance → <b>Liquid glass</b> still turns all of it
+      off — the original flat skin returns exactly.</p>
+    <p><b>Your progress is untouchable.</b> No feature in this pack can delete progress: pack code never clears
+      the app’s store key, and SiteDeck’s “Erase everything” remains SiteDeck-only (device deck + its own cloud
+      row). Verified by automated guards on every build.</p>
+    <br><small>Deploy: replace <code>updateindex.html</code> only (sitedeck / service-worker / loader unchanged
+      since 1.25). Reload once. No <code>index.html</code> change, no SQL. Curriculum totals stay
+      <b>245 chapters / 1,595 topics / 83 audit injections</b>.</small>
+  </div>
+</section>
+
+<style>
+  /* =====================================================================
+     UPDATE 1.26 · GLASS v2 + GLOBAL SETTINGS DESIGN
+     Glass rules gated behind html[data-upx-glass="1"]; the settings skin is
+     permanent. No tracker feature is removed — design only.
+     ===================================================================== */
+  /* ---------- token layer : light = Porcelain glass ---------- */
+  html[data-upx-glass="1"] {
+    --upxg-blur: 22px;
+    --upxg-solid: #ffffff;
+    --upxg-hi: rgba(255,255,255,.78);
+    --upxg-radius: 18px;
+    --bg: #eef0f7;
+    --surface: rgba(255,255,255,.66);
+    --side: rgba(255,255,255,.50);
+    --text: #1d2029;
+    --muted: #545a69;
+    --subtle: #767d8d;
+    --line: rgba(22,26,44,.11);
+    --shadow: 0 20px 44px -26px rgba(18,24,48,.50);
+    --ring: 0 0 0 3px rgba(88,101,242,.20);
+    color-scheme: light;
+    background: #e8eaf4;
+  }
+
+  /* ---------- token layer : dark = SiteDeck Midnight glass ---------- */
+  html[data-upx-glass="1"][data-theme="dark"] {
+    --upxg-solid: #12151d;
+    --upxg-hi: rgba(255,255,255,.085);
+    --bg: #0a0c11;
+    --surface: rgba(255,255,255,.055);
+    --side: rgba(255,255,255,.035);
+    --text: #eef0f6;
+    --muted: #b6bccd;
+    --subtle: #99a1b5;
+    --line: rgba(255,255,255,.10);
+    --unknown: #2b3040;
+    --shadow: 0 22px 50px -28px rgba(0,0,0,.78);
+    --ring: 0 0 0 3px rgba(123,135,255,.26);
+    color-scheme: dark;
+    background: #070910;
+  }
+
+  /* ---------- aurora backdrop (painted once, behind all content) ---------- */
+  html[data-upx-glass="1"] body { background: transparent; }
+  html[data-upx-glass="1"] body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(780px 540px at 8% -8%,   rgba(120,132,255,.20), transparent 62%),
+      radial-gradient(700px 620px at 96% 6%,   rgba(56,189,248,.15),  transparent 64%),
+      radial-gradient(760px 560px at 60% 110%, rgba(168,85,247,.13),  transparent 62%),
+      var(--bg);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] body::before {
+    background:
+      radial-gradient(820px 560px at 6% -10%,  rgba(99,102,241,.34),  transparent 62%),
+      radial-gradient(720px 640px at 98% 4%,   rgba(34,211,238,.18),  transparent 64%),
+      radial-gradient(780px 580px at 58% 112%, rgba(168,85,247,.20),  transparent 62%),
+      var(--bg);
+  }
+  /* the aurora follows the user's palette wherever color-mix is supported */
+  @supports (color-mix(in srgb, red 50%, blue)) {
+    html[data-upx-glass="1"] body::before {
+      background:
+        radial-gradient(780px 540px at 8% -8%,   color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%),
+        radial-gradient(700px 620px at 96% 6%,   color-mix(in srgb, #22d3ee 16%, transparent),       transparent 64%),
+        radial-gradient(760px 560px at 60% 110%, color-mix(in srgb, #a855f7 14%, transparent),       transparent 62%),
+        var(--bg);
+    }
+    html[data-upx-glass="1"][data-theme="dark"] body::before {
+      background:
+        radial-gradient(820px 560px at 6% -10%,  color-mix(in srgb, var(--accent) 40%, transparent), transparent 62%),
+        radial-gradient(720px 640px at 98% 4%,   color-mix(in srgb, #22d3ee 20%, transparent),       transparent 64%),
+        radial-gradient(780px 580px at 58% 112%, color-mix(in srgb, #a855f7 22%, transparent),       transparent 62%),
+        var(--bg);
+    }
+  }
+
+  /* ---------- glass shells ---------- */
+  html[data-upx-glass="1"] .sidebar,
+  html[data-upx-glass="1"] .topbar {
+    background: var(--side);
+    border-color: var(--line);
+    backdrop-filter: blur(var(--upxg-blur)) saturate(1.5);
+    -webkit-backdrop-filter: blur(var(--upxg-blur)) saturate(1.5);
+  }
+  html[data-upx-glass="1"] .topbar { box-shadow: inset 0 -1px 0 var(--line), 0 10px 30px -26px rgba(10,14,30,.6); }
+  html[data-upx-glass="1"] .sidebar { box-shadow: inset -1px 0 0 var(--line); }
+  /* 1.23 lesson: an OPEN mobile menu must never blur or dim itself */
+  html[data-upx-glass="1"] .sidebar.is-open {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: #ffffff; box-shadow: 0 30px 70px -30px rgba(8,12,28,.55);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .sidebar.is-open { background: #12151d; }
+  html[data-upx-glass="1"] .menu-backdrop.is-open {
+    background: rgba(8,11,20,.42); backdrop-filter: blur(9px) saturate(1.2);
+    -webkit-backdrop-filter: blur(9px) saturate(1.2);
+  }
+
+  html[data-upx-glass="1"] .card,
+  html[data-upx-glass="1"] .subject-card,
+  html[data-upx-glass="1"] .stat-card,
+  html[data-upx-glass="1"] .hero,
+  html[data-upx-glass="1"] .cohort,
+  html[data-upx-glass="1"] .upx-pcard {
+    background: var(--surface);
+    border-color: var(--line);
+    box-shadow: var(--shadow), inset 0 1px 0 var(--upxg-hi);
+    backdrop-filter: blur(16px) saturate(1.35);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  }
+  html[data-upx-glass="1"] .hero {
+    background: var(--surface);
+  }
+  @supports (color-mix(in srgb, red 50%, blue)) {
+    html[data-upx-glass="1"] .hero { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  }
+
+  /* dialogs: more opaque than cards, because forms must stay crisp */
+  html[data-upx-glass="1"] dialog {
+    background: rgba(255,255,255,.90);
+    border-color: var(--line);
+    box-shadow: 0 40px 90px -34px rgba(8,12,28,.60), inset 0 1px 0 var(--upxg-hi);
+    backdrop-filter: blur(28px) saturate(1.5);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] dialog { background: rgba(18,21,29,.92); }
+  html[data-upx-glass="1"] dialog::backdrop { background: rgba(9,12,22,.42); backdrop-filter: blur(6px); }
+  html[data-upx-glass="1"] .dialog-head,
+  html[data-upx-glass="1"] .dialog-footer {
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .dialog-head,
+  html[data-upx-glass="1"][data-theme="dark"] .dialog-footer { background: rgba(18,21,29,.78); }
+
+  /* auth screen = the first thing anyone sees */
+  html[data-upx-glass="1"] .auth-overlay {
+    background:
+      radial-gradient(900px 620px at 12% 8%,  rgba(120,132,255,.26), transparent 58%),
+      radial-gradient(760px 620px at 90% 88%, rgba(56,189,248,.18),  transparent 60%),
+      var(--bg);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .auth-overlay {
+    background:
+      radial-gradient(900px 620px at 12% 8%,  rgba(99,102,241,.40), transparent 58%),
+      radial-gradient(760px 620px at 90% 88%, rgba(34,211,238,.20), transparent 60%),
+      var(--bg);
+  }
+  @supports (color-mix(in srgb, red 50%, blue)) {
+    html[data-upx-glass="1"] .auth-overlay {
+      background:
+        radial-gradient(900px 620px at 12% 8%,  color-mix(in srgb, var(--accent) 30%, transparent), transparent 58%),
+        radial-gradient(760px 620px at 90% 88%, color-mix(in srgb, #22d3ee 20%, transparent),       transparent 60%),
+        var(--bg);
+    }
+  }
+  html[data-upx-glass="1"] .auth-card {
+    background: rgba(255,255,255,.86); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 44px 100px -40px rgba(8,12,28,.60), inset 0 1px 0 var(--upxg-hi);
+    backdrop-filter: blur(30px) saturate(1.5); -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .auth-card { background: rgba(18,21,29,.88); }
+
+  /* ---------- legibility guards (never let a token go translucent as TEXT) ---------- */
+  html[data-upx-glass="1"] .toast {
+    background: rgba(29,32,41,.94); color: #f4f6fb; border-color: rgba(255,255,255,.14);
+    box-shadow: 0 18px 40px -20px rgba(6,9,20,.7);
+    backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .toast { background: rgba(238,240,246,.95); color: #14171f; border-color: rgba(0,0,0,.10); }
+  html[data-upx-glass="1"] .button.secondary,
+  html[data-upx-glass="1"] .button.ghost,
+  html[data-upx-glass="1"] .icon-button { color: var(--text); }
+  html[data-upx-glass="1"] .button.secondary { background: var(--surface); border-color: var(--line); }
+  html[data-upx-glass="1"] .button.secondary:hover { background: var(--tint); }
+  html[data-upx-glass="1"] .button { border-radius: 11px; font-weight: 600; }
+  html[data-upx-glass="1"] .button.danger {
+    background: rgba(244,63,94,.16); border-color: rgba(244,63,94,.38); color: #d11a33;
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .button.danger { color: #ff7d90; }
+  html[data-upx-glass="1"] select option { background: var(--upxg-solid); color: var(--text); }
+  html[data-upx-glass="1"] .input-wrap,
+  html[data-upx-glass="1"] .field input,
+  html[data-upx-glass="1"] .field select,
+  html[data-upx-glass="1"] .field textarea,
+  html[data-upx-glass="1"] .auth-form input,
+  html[data-upx-glass="1"] .chapter-notes {
+    background: rgba(255,255,255,.60); border-color: var(--line); color: var(--text);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .input-wrap,
+  html[data-upx-glass="1"][data-theme="dark"] .field input,
+  html[data-upx-glass="1"][data-theme="dark"] .field select,
+  html[data-upx-glass="1"][data-theme="dark"] .field textarea,
+  html[data-upx-glass="1"][data-theme="dark"] .auth-form input,
+  html[data-upx-glass="1"][data-theme="dark"] .chapter-notes { background: rgba(255,255,255,.05); }
+  html[data-upx-glass="1"] .pill { background: var(--surface); border-color: var(--line); color: var(--muted); }
+  html[data-upx-glass="1"] :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* type: SiteDeck's scale/weights on the tracker's own embedded faces */
+  html[data-upx-glass="1"] body {
+    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+    letter-spacing: -.005em;
+  }
+  html[data-upx-glass="1"] .upx-section {
+    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+  }
+  html[data-upx-glass="1"] .upx-card {
+    background: rgba(15,23,42,.86); border-color: rgba(255,255,255,.10);
+    backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  }
+  html[data-upx-glass="1"] .stat-label,
+  html[data-upx-glass="1"] .crumb { letter-spacing: .06em; }
+
+  /* =====================================================================
+     UPDATE 1.26 · GLASS v2 — "make the glass look better"
+     ===================================================================== */
+  /* drifting aurora: three slow-moving colour fields instead of a static wash */
+  html[data-upx-glass="1"] body::before {
+    background-image:
+      radial-gradient(46% 38% at 18% 22%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 70%),
+      radial-gradient(40% 34% at 82% 16%, rgba(124,92,255,.16) 0%, transparent 72%),
+      radial-gradient(52% 44% at 62% 88%, rgba(45,212,191,.13) 0%, transparent 74%);
+    inset: -8%;                 /* headroom so the drift never shows an edge */
+    animation: upxg-drift 46s ease-in-out infinite;
+  }
+  html[data-upx-glass="1"][data-theme="dark"] body::before {
+    background-image:
+      radial-gradient(46% 38% at 16% 20%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 70%),
+      radial-gradient(42% 36% at 84% 12%, rgba(139,92,246,.20) 0%, transparent 72%),
+      radial-gradient(56% 46% at 58% 92%, rgba(20,184,166,.16) 0%, transparent 74%);
+  }
+  /* transform drift: the three fields breathe and wander a few percent —
+     unlike background-position tiling, every phase keeps all blooms on screen */
+  @keyframes upxg-drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33%      { transform: translate3d(-2.5%, 1.8%, 0) scale(1.06); }
+    66%      { transform: translate3d(2%, -1.5%, 0) scale(1.03); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-upx-glass="1"] body::before { animation: none; }
+  }
+  /* film grain: kills banding on the big gradients, adds material feel */
+  html[data-upx-glass="1"] body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.55'/></svg>");
+  }
+  html[data-upx-glass="1"][data-theme="dark"] body::after { opacity: .07; }
+  /* rim light + sheen: every floating panel catches a top highlight */
+  html[data-upx-glass="1"] .sidebar,
+  html[data-upx-glass="1"] .topbar,
+  html[data-upx-glass="1"] .card,
+  html[data-upx-glass="1"] .subject-card,
+  html[data-upx-glass="1"] .stat-card,
+  html[data-upx-glass="1"] .hero,
+  html[data-upx-glass="1"] .cohort,
+  html[data-upx-glass="1"] dialog,
+  html[data-upx-glass="1"] .upx-ds-card,
+  html[data-upx-glass="1"] .upx-pcard {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 18px 44px -30px rgba(10,14,30,.42);
+    background-image: linear-gradient(168deg, rgba(255,255,255,.20), rgba(255,255,255,0) 42%);
+  }
+  html[data-upx-glass="1"][data-theme="dark"] .sidebar,
+  html[data-upx-glass="1"][data-theme="dark"] .topbar,
+  html[data-upx-glass="1"][data-theme="dark"] .card,
+  html[data-upx-glass="1"][data-theme="dark"] .subject-card,
+  html[data-upx-glass="1"][data-theme="dark"] .stat-card,
+  html[data-upx-glass="1"][data-theme="dark"] .hero,
+  html[data-upx-glass="1"][data-theme="dark"] .cohort,
+  html[data-upx-glass="1"][data-theme="dark"] dialog,
+  html[data-upx-glass="1"][data-theme="dark"] .upx-ds-card,
+  html[data-upx-glass="1"][data-theme="dark"] .upx-pcard {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.075), 0 22px 54px -32px rgba(0,0,0,.85);
+    background-image: linear-gradient(168deg, rgba(255,255,255,.055), rgba(255,255,255,0) 40%);
+  }
+  /* deeper blur hierarchy: chrome > dialogs > cards */
+  html[data-upx-glass="1"] .sidebar,
+  html[data-upx-glass="1"] .topbar { backdrop-filter: blur(30px) saturate(1.7); -webkit-backdrop-filter: blur(30px) saturate(1.7); }
+  html[data-upx-glass="1"] dialog,
+  html[data-upx-glass="1"] .upx-ds-card { backdrop-filter: blur(34px) saturate(1.5); -webkit-backdrop-filter: blur(34px) saturate(1.5); }
+  html[data-upx-glass="1"] .card,
+  html[data-upx-glass="1"] .subject-card,
+  html[data-upx-glass="1"] .stat-card,
+  html[data-upx-glass="1"] .upx-pcard { backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+  /* hero glow: the accent blooms softly out of the hero card */
+  html[data-upx-glass="1"] .hero { box-shadow: inset 0 1px 0 rgba(255,255,255,.30), 0 22px 70px -34px color-mix(in srgb, var(--accent) 55%, transparent); }
+  html[data-upx-glass="1"][data-theme="dark"] .hero { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 26px 80px -36px color-mix(in srgb, var(--accent) 65%, transparent); }
+  /* glowing active controls under glass */
+  html[data-upx-glass="1"] #upx-ds .upx-ds-navbtn.sel { box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--accent) 80%, transparent); }
+  html[data-upx-glass="1"] #upx-ds .upx-ds-pane .upx-g-switch input:checked + .upx-g-track { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+
+  /* =====================================================================
+     UPDATE 1.26 · GLOBAL SETTINGS DESIGN — SiteDeck's settings, everywhere
+     Permanent (not glass-gated). The 1.12 dialog keeps ALL of its panes and
+     controls; only the design language changes: centered card + tab bar.
+     ===================================================================== */
+  /* shell: fullscreen dim + centered card (the card wrapper is added by JS) */
+  #upx-ds {
+    background: rgba(9,12,22,.46); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+  html[data-theme="dark"] #upx-ds { background: rgba(3,5,10,.58); }
+  #upx-ds .upx-ds-card {
+    display: flex; flex-direction: column; overflow: hidden;
+    width: min(880px, 94vw); height: min(660px, 90vh);
+    border-radius: 18px; border: 1px solid var(--line, #e3e4e8);
+    background: var(--surface, #fff);
+    box-shadow: 0 40px 90px -40px rgba(6,9,20,.55);
+  }
+  html[data-theme="dark"] #upx-ds .upx-ds-card { background: #14161d; border-color: rgba(255,255,255,.09); box-shadow: 0 40px 90px -40px #000; }
+  /* nav -> SiteDeck tab bar */
+  #upx-ds .upx-ds-nav {
+    width: auto; flex: none; display: flex; gap: 4px; padding: 12px 18px 0; overflow-x: auto;
+    background: transparent; border-right: 0; border-bottom: 1px solid var(--line, #e3e4e8);
+  }
+  #upx-ds .upx-ds-navhead { display: none; }
+  #upx-ds .upx-ds-navbtn {
+    background: transparent; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    color: var(--muted, #676a73); font-size: 13px; font-weight: 650; padding: 9px 12px 11px;
+    cursor: pointer; white-space: nowrap; border-radius: 0; transform: none;
+  }
+  #upx-ds .upx-ds-navbtn:hover { color: var(--text, #2e3036); background: transparent; transform: none; }
+  #upx-ds .upx-ds-navbtn.sel {
+    color: var(--text, #2e3036); border-bottom-color: var(--accent, #5865f2);
+    background: transparent; box-shadow: none;
+  }
+  /* head + close */
+  #upx-ds .upx-ds-head { padding: 18px 24px 4px; }
+  #upx-ds .upx-ds-head h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.015em; color: var(--text, #2e3036); }
+  #upx-ds .upx-ds-close {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line, #e3e4e8);
+    background: transparent; color: var(--muted, #676a73); font-size: 10px;
+  }
+  #upx-ds .upx-ds-close:hover { color: var(--text, #2e3036); background: rgba(120,130,160,.12); }
+  /* pane + type scale */
+  #upx-ds .upx-ds-main { background: transparent; background-image: none; }
+  #upx-ds .upx-ds-pane { flex: 1; overflow-y: auto; padding: 8px 24px 44px; max-width: 820px; }
+  #upx-ds .upx-ds-pane h3 {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted, #676a73); margin: 20px 0 8px;
+  }
+  #upx-ds .upx-ds-pane h3:first-child { margin-top: 8px; }
+  #upx-ds .upx-ds-pane label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted, #676a73); margin: 12px 0 5px; }
+  #upx-ds .upx-ds-pane small { color: var(--subtle, #8a8d96); font-size: 11.5px; line-height: 1.5; }
+  #upx-ds .upx-ds-pane input[type=text],
+  #upx-ds .upx-ds-pane input[type=date],
+  #upx-ds .upx-ds-pane input[type=number],
+  #upx-ds .upx-ds-pane input[type=password],
+  #upx-ds .upx-ds-pane textarea {
+    width: 100%; border: 1px solid var(--line, #e3e4e8); border-radius: 10px; padding: 9px 11px;
+    background: rgba(120,130,160,.08); color: var(--text, #2e3036); font: inherit; font-size: 13px;
+  }
+  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=text],
+  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=date],
+  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=number],
+  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=password],
+  html[data-theme="dark"] #upx-ds .upx-ds-pane textarea { background: rgba(255,255,255,.05); }
+  #upx-ds .upx-ds-pane input:focus,
+  #upx-ds .upx-ds-pane textarea:focus {
+    outline: none; border-color: var(--accent, #5865f2);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #5865f2) 22%, transparent);
+  }
+  /* selection cards: mode buttons, palette swatches, avatar emojis */
+  #upx-ds .upx-ds-grid { gap: 10px; }
+  #upx-ds .upx-ds-mode,
+  #upx-ds .upx-ds-swatch,
+  #upx-ds .upx-ava-opt {
+    border-radius: 12px; border: 1px solid var(--line, #e3e4e8); background: rgba(120,130,160,.07);
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  html[data-theme="dark"] #upx-ds .upx-ds-mode,
+  html[data-theme="dark"] #upx-ds .upx-ds-swatch,
+  html[data-theme="dark"] #upx-ds .upx-ava-opt { background: rgba(255,255,255,.045); }
+  #upx-ds .upx-ds-mode:hover,
+  #upx-ds .upx-ds-swatch:hover,
+  #upx-ds .upx-ava-opt:hover { transform: translateY(-2px); border-color: var(--subtle, #8a8d96); }
+  #upx-ds .upx-ds-mode.sel,
+  #upx-ds .upx-ds-swatch.sel,
+  #upx-ds .upx-ava-opt.sel {
+    border-color: var(--accent, #5865f2);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #5865f2) 20%, transparent);
+  }
+  #upx-ds .upx-ds-swatch i { display: block; width: 100%; flex: none; border-radius: 7px; }
+  #upx-ds .upx-pcard { border-radius: 14px; border-color: var(--line, #e3e4e8); }
+  #upx-ds .button { border-radius: 10px; font-weight: 600; }
+  #upx-ds .button.danger { background: rgba(244,63,94,.14); border-color: rgba(244,63,94,.36); color: #d11a33; }
+  html[data-theme="dark"] #upx-ds .button.danger { color: #ff7d90; }
+  #upx-ds .upx-ds-pane::-webkit-scrollbar { width: 8px; }
+  #upx-ds .upx-ds-pane::-webkit-scrollbar-thumb { background: rgba(120,130,160,.35); border-radius: 99px; }
+  /* ---------- SiteDeck-style rows / switches injected into the panes ----------
+     Prefixed #upx-ds .upx-ds-pane so they outrank 1.12's pane rules.           */
+  #upx-ds .upx-ds-pane .upx-g-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 13px 14px; margin: 8px 0; border: 1px solid var(--line, #e3e4e8); border-radius: 13px;
+    background: rgba(120,130,160,.07);
+  }
+  html[data-theme="dark"] #upx-ds .upx-ds-pane .upx-g-row { background: rgba(255,255,255,.045); }
+  #upx-ds .upx-ds-pane .upx-g-row > div:first-child { min-width: 0; }
+  #upx-ds .upx-ds-pane .upx-g-title { font-size: 13.5px; font-weight: 650; color: var(--text, #2e3036); letter-spacing: -.005em; }
+  #upx-ds .upx-ds-pane .upx-g-sub { font-size: 11.5px; line-height: 1.5; color: var(--subtle, #8a8d96); margin-top: 3px; }
+  #upx-ds .upx-ds-pane .upx-g-switch { position: relative; display: inline-flex; cursor: pointer; flex: none; }
+  #upx-ds .upx-ds-pane .upx-g-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  #upx-ds .upx-ds-pane .upx-g-track {
+    width: 44px; height: 25px; border-radius: 99px; background: rgba(120,130,160,.25);
+    border: 1px solid var(--line, #e3e4e8); transition: .2s; position: relative; display: block;
+  }
+  #upx-ds .upx-ds-pane .upx-g-track::after {
+    content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--muted, #676a73); transition: .2s cubic-bezier(.3,1.4,.5,1);
+  }
+  #upx-ds .upx-ds-pane .upx-g-switch input:checked + .upx-g-track { background: var(--accent, #5865f2); border-color: transparent; }
+  #upx-ds .upx-ds-pane .upx-g-switch input:checked + .upx-g-track::after { transform: translateX(19px); background: #fff; }
+  #upx-ds .upx-ds-pane .upx-g-switch input:focus-visible + .upx-g-track { outline: 2px solid var(--accent, #5865f2); outline-offset: 2px; }
+  @media (max-width: 700px) {
+    #upx-ds .upx-ds-card { width: 96vw; height: 92vh; }
+    #upx-ds .upx-ds-pane { padding: 6px 16px 36px; }
+    #upx-ds .upx-ds-head { padding: 14px 16px 2px; }
+    #upx-ds .upx-ds-nav { padding: 10px 12px 0; }
+    #upx-ds .upx-ds-pane .upx-g-row { flex-wrap: wrap; }
+  }
+</style>
+
+<script>
+  /* ---------- UPDATE 1.26 · glass engine + settings card wrapper ---------- */
+  (function () {
+    'use strict';
+
+    var KEY = 'upxGlass124';
+    var VER = '1.26';
+
+    function readPref() {
+      try { var v = localStorage.getItem(KEY); return v === null ? true : v === '1'; }
+      catch (e) { return true; }
+    }
+    function writePref(on) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} }
+
+    function enabled() {
+      var el = document.documentElement;
+      return !!(el && el.getAttribute('data-upx-glass') === '1');
+    }
+
+    function syncControls(on) {
+      var boxes = document.querySelectorAll('#upx-g-toggle');
+      for (var i = 0; i < boxes.length; i++) boxes[i].checked = !!on;
+      var chip = document.getElementById('upx-g-chip');
+      if (chip) chip.textContent = on ? 'On' : 'Off';
+    }
+
+    function apply(on, remember) {
+      var el = document.documentElement;
+      if (!el) return;
+      if (on) el.setAttribute('data-upx-glass', '1');
+      else el.removeAttribute('data-upx-glass');
+      if (remember !== false) writePref(on);
+      syncControls(on);
+    }
+
+    function toggle() { apply(!enabled()); return enabled(); }
+
+    /* ---- wrap nav+main in one centered card (idempotent, design only) ---- */
+    function cardify(ds) {
+      if (!ds || ds.querySelector('.upx-ds-card')) return;
+      try {
+        var card = document.createElement('div');
+        card.className = 'upx-ds-card';
+        while (ds.firstChild) card.appendChild(ds.firstChild);
+        ds.appendChild(card);
+      } catch (e) {}
+    }
+
+    /* ---- the Liquid glass row, in SiteDeck's row+switch language ---- */
+    function blockHTML() {
+      return '' +
+        '<div id="upx-g-block">' +
+          '<h3>Liquid glass</h3>' +
+          '<div class="upx-g-row">' +
+            '<div>' +
+              '<div class="upx-g-title">Liquid glass theme &nbsp;<span class="upx-g-sub" id="upx-g-chip" style="display:inline"></span></div>' +
+              '<div class="upx-g-sub">Aurora background, translucent panels with real backdrop blur, rim-light and ' +
+                'SiteDeck’s type scale — in light and dark. Your palette and light/dark choice are untouched; ' +
+                'off restores the original flat skin. Saved on this device.</div>' +
+            '</div>' +
+            '<label class="upx-g-switch"><input type="checkbox" id="upx-g-toggle"><span class="upx-g-track"></span></label>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function isAppearancePane(pane) {
+      /* paneAppearance() is the only pane that renders theme-mode buttons */
+      return !!(pane && pane.querySelector('[data-upx12="mode"]'));
+    }
+
+    var injecting = false;
+    function inject(ds) {
+      if (!ds || injecting) return;
+      var pane = ds.querySelector('#upx-ds-pane');
+      if (!pane || !isAppearancePane(pane)) return;
+      var have = pane.querySelector('#upx-g-block');
+      if (have) {
+        /* 1.25's button-picker block: replace it with the 1.26 switch row */
+        if (have.querySelector('#upx-g-toggle')) return;
+        have.parentNode.removeChild(have);
+      }
+      injecting = true;
+      try {
+        pane.insertAdjacentHTML('beforeend', blockHTML());
+        var box = pane.querySelector('#upx-g-toggle');
+        if (box) {
+          box.checked = enabled();
+          box.addEventListener('change', function () {
+            apply(box.checked);
+            try {
+              if (typeof window.toast === 'function') {
+                window.toast(box.checked ? 'Liquid glass theme on' : 'Liquid glass theme off — original skin', 'sparkle');
+              }
+            } catch (e) {}
+          });
+        }
+        var chip = pane.querySelector('#upx-g-chip');
+        if (chip) chip.textContent = enabled() ? 'On' : 'Off';
+      } catch (e) {}
+      injecting = false;
+    }
+
+    function watchDialog(ds) {
+      if (!ds || ds.__upxgWatched126) return;   /* 1.25's engine uses __upxgWatched — keep separate */
+      ds.__upxgWatched126 = true;
+      cardify(ds);
+      inject(ds);
+      if (typeof MutationObserver !== 'function') return;
+      var mo = new MutationObserver(function () { cardify(ds); inject(ds); });
+      mo.observe(ds, { childList: true, subtree: true, characterData: true });
+    }
+
+    function scan() {
+      var ds = document.getElementById('upx-ds');
+      if (ds) watchDialog(ds);
+    }
+
+    function boot() {
+      apply(readPref());
+      scan();
+      if (typeof MutationObserver === 'function') {
+        new MutationObserver(function () { scan(); })
+          .observe(document.body || document.documentElement, { childList: true, subtree: true });
+      }
+      /* the settings dialog is created on demand — catch it whenever it lands */
+      document.addEventListener('click', function () { setTimeout(scan, 0); }, true);
+      setTimeout(scan, 400);
+      setTimeout(scan, 1600);
+    }
+
+    window.SSC_GLASS124 = {
+      version: VER,
+      enabled: enabled,
+      on: function () { apply(true); },
+      off: function () { apply(false); },
+      toggle: toggle,
+      apply: apply,
+      injectSettings: scan,
+      pref: readPref
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+
+    console.log('[upx-1.26] liquid glass ' + (enabled() ? 'ON' : 'OFF') + ' · global SiteDeck settings · window.SSC_GLASS124');
+  })();
+</script>
+
+<!-- ==================== UPDATE 1.27 · paste the next section here ====================
+<section class="upx-section" data-version="1.27" id="update-1-27"> … </section>
 <style> … upx- prefixed CSS … </style>
 <script> … JS … </script>
 =================================================================================== -->
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61b62216cbc2055',t:'MTc5NTg4OTk5MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61b62216cbc2055',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61b9728d9e7062f',t:'MTc5NTg5MjE2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61b9728d9e7062f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
