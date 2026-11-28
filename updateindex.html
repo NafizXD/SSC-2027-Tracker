@@ -96,25 +96,28 @@
                 color-scheme per theme so native <select>/input text can never
                 render white-on-white, and lifted the dimmest meta text
                 (status bar, card domains, space subtitle) one step up.
-     v1.24→ LIQUID GLASS + ONE HOUSE (cumulative over 1.22 — 1.23 included):
-            (1) the tracker itself gets SiteDeck's liquid-glass skin: aurora
-                background layer, translucent blurred sidebar / topbar /
-                cards / dialogs / toasts, SiteDeck's Midnight tokens in dark
-                mode and a Porcelain set in light mode. Toggle it in
-                Settings → Appearance → "Liquid glass theme" (default ON,
-                stored in localStorage["upxGlass124"]).
-            (2) the tracker's Settings dialog is restyled to SiteDeck's
-                settings design — same nav, group labels, rows, switches,
-                radii and type scale: two gates, one house.
-            (3) sitedeck.html v1.4: the Inter variable font is now REALLY
-                embedded (48 KB woff2 data-URI) so the face renders on every
-                device instead of falling back; a first-class BACK TO TRACKER
-                button (topbar + sidebar + palette + the B key); and
-                ERASE EVERYTHING in Settings → Data, which wipes the whole
-                deck on the device and can delete the cloud row too, leaving
-                a pristine empty deck that never re-uploads itself.
-            (4) 1.23's fixes ride along: menu no longer blurs itself
-                (#app z-index removed) and all text is legible.
+     v1.25→ LIQUID GLASS THEME, ORIGINAL SETTINGS KEPT (cumulative over 1.23;
+            supersedes 1.24, which never went live):
+            (1) the tracker wears a liquid-glass THEME: aurora background
+                layer, translucent blurred sidebar / topbar / cards / dialogs
+                / toasts, Midnight tokens in dark mode, Porcelain in light.
+                ON by default; switch it any time in Settings → Appearance →
+                "Liquid glass" (On / Off picker, saved per device). Off is
+                the untouched original skin.
+            (2) the Settings dialog KEEPS the tracker's own design — 1.24's
+                SiteDeck-twin restyle is withdrawn. The only additions inside
+                the dialog are the glass On/Off picker (built from the
+                dialog's own button pattern) and a bug fix for the collapsed
+                colour-swatch strips.
+            (3) update propagation fix: service-worker.js v3 + update-loader.js
+                v1.25 stop the offline shell cache from serving stale
+                updateindex.html / sitedeck.html, so every future pack reaches
+                browsers on the next load — one extra reload after deploying.
+            (4) sitedeck.html v1.4 rides along: the Inter variable font really
+                embedded, a first-class BACK TO TRACKER button, and ERASE
+                EVERYTHING in Settings → Data.
+            (5) 1.23's fixes ride along: menu no longer blurs itself and all
+                text is legible.
             • verifies app DATA against the NCTB book contents you OCR'd
             • auto-fixes wrong titles/authors + inserts the missing poem
               (রানার) at runtime — index.html still never rewritten
@@ -889,7 +892,7 @@
 
     var CARD_KEY = 'upxShowCards';
     var TAB_KEY  = 'upxAuthTabChosen';
-    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21', 'update-1-22', 'update-1-23', 'update-1-24'];
+    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21', 'update-1-22', 'update-1-23', 'update-1-25'];
 
     function cardsWanted() {
       try { return localStorage.getItem(CARD_KEY) === '1'; } catch (e) { return false; }
@@ -3021,66 +3024,43 @@
   </div>
 </section>
 
-<!-- ==================== UPDATE 1.24 · LIQUID GLASS + ONE HOUSE ==================== -->
-<section class="upx-section" data-version="1.24" id="update-1-24">
+<!-- ==================== UPDATE 1.25 · LIQUID GLASS THEME (original settings kept) ==================== -->
+<section class="upx-section" data-version="1.25" id="update-1-25">
   <div class="upx-card">
-    <span class="upx-badge">UPDATE 1.24</span>
-    <h2>Liquid glass for the tracker · SiteDeck-twin settings · real Inter font · Erase &amp; Back</h2>
-    <p>This is a <b>cumulative jump from 1.22</b> — everything 1.23 fixed is inside it, so you can deploy
-      1.22 → 1.24 in one step.</p>
-    <ul class="upx-glist">
-      <li><b>Liquid glass theme for the tracker.</b> The whole app now wears SiteDeck’s skin: an aurora
-        background layer painted behind everything, translucent panels with real backdrop blur
-        (sidebar, topbar, cards, dialogs, toasts, the settings shell), soft borders and an inner top
-        highlight. Dark mode uses SiteDeck’s <i>Midnight</i> tokens (<code>#0a0c11</code> base,
-        <code>rgba(255,255,255,.055)</code> surfaces); light mode gets a matching <i>Porcelain</i> glass set.
-        Your colour palette (blurple / ocean / violet / rose / amber / slate / sunset) and your light-dark
-        choice are both respected — glass only changes the surfaces, never your accent.
-        <br><small>Switch it off any time: Settings → Appearance → <b>Liquid glass theme</b>. The choice is
-        stored in <code>localStorage["upxGlass124"]</code> and defaults to <b>on</b>. Every rule is gated
-        behind <code>html[data-upx-glass="1"]</code>, so “off” is the untouched original skin.</small></li>
-      <li><b>Tracker settings = SiteDeck settings (two gates, one house).</b> The settings dialog keeps its
-        own content but now speaks SiteDeck’s design language: a 238&nbsp;px glass nav with an icon per
-        item, uppercase group labels with letterspacing, <code>f-label</code> section headings, bordered
-        glass rows with title + subtitle, SiteDeck’s 44×25 pill switches, accent-ring selection instead of
-        a hard 2&nbsp;px border, glassy inputs with an accent focus ring and SiteDeck’s danger-red buttons.
-        A new <b>Liquid glass</b> block sits at the bottom of the Appearance pane with the theme switch and
-        a shortcut to SiteDeck.</li>
-      <li><b>The font finally shows up.</b> <code>sitedeck.html</code> v1.4 embeds the real
-        <b>Inter variable</b> face (weights 100–900, 48&nbsp;KB woff2 as a data-URI) — until now “Inter” was
-        only a name in the stack, so browsers silently used a system font. <code>Noto Sans Bengali</code>
-        stays in the stack for Bengali link names, and the embedded JetBrains Mono face is unchanged.
-        The tracker keeps its own embedded DM Sans + Noto Sans Bengali faces (they were already working),
-        now matched to SiteDeck’s type scale, weights and letterspacing.</li>
-      <li><b>Back to the tracker, from anywhere in SiteDeck.</b> A <b>Tracker</b> button is the first thing
-        in the SiteDeck topbar (plus one in the sidebar card, a command-palette action, the
-        <code>B</code> key, and Settings → Data → <i>Back to tracker</i>). It resolves
-        <code>index.html</code> next to <code>sitedeck.html</code>, so it works from any folder depth.</li>
-      <li><b>Erase everything.</b> SiteDeck Settings → Data now has a red <b>Erase everything</b> box, a
-        step beyond <i>Reset</i> (which restores the demo deck) and beyond <i>Delete cloud copy</i> (which
-        only removes the database row). It wipes the entire deck on the device — every space, site, note,
-        PIN, theme and setting — and leaves a completely <b>empty</b> deck. When you are signed in, a second
-        switch (<b>Also delete the cloud copy</b>, on by default) deletes your Supabase row in the same
-        action, so the old deck cannot drift back on the next sync. The wiped deck is written
-        <i>pristine</i> (<code>updatedAt:0</code>), which the 1.22 push guard refuses to upload.</li>
-      <li><b>Nothing else moved.</b> The SiteDeck tab and its redirect (1.21), per-account sync and its
-        RLS row (1.22), the 1.23 blur/legibility fixes, the curriculum, the audit payload and every
-        tracker feature are untouched. <code>index.html</code> is never rewritten.</li>
-    </ul>
-    <p class="upx-stamp">Deploy: replace <code>sitedeck.html</code> (v1.4) and <code>updateindex.html</code> at the
-      repository root · <b>no SQL migration</b> (run 1.22’s once if you never did) · no <code>index.html</code>
-      change · totals still 245 chapters / 1,595 topics / 83 audit injections.</p>
-    <button class="upx-btn upx-sd-open" type="button">Open SiteDeck →</button>
+    <span class="upx-badge">UPDATE 1.25</span>
+    <h2>Liquid glass theme — your tracker, your look</h2>
+    <p><b>The theme, not a redesign.</b> The whole tracker can now wear SiteDeck’s liquid-glass skin: an aurora
+      background layer behind everything, translucent panels with real backdrop blur, soft hairline borders,
+      Midnight tokens in dark mode and a Porcelain set in light. Your colour palette and light/dark choice are
+      respected — glass only changes the surfaces, never your accent.</p>
+    <p><b>On by default, off whenever you want.</b> Settings → Appearance → <b>Liquid glass</b> is a plain
+      On / Off picker in the dialog’s own style. The choice is saved on this device
+      (<code>localStorage["upxGlass124"]</code>), and <b>Off</b> restores the original flat skin exactly as it was.
+      Console handle: <code>SSC_GLASS124.off()</code> / <code>.on()</code> / <code>.toggle()</code>.</p>
+    <p><b>Your Settings dialog is untouched.</b> The 1.24 experiment that restyled it to SiteDeck’s drawer design
+      is withdrawn — nav, rows, inputs, switches and buttons are all the tracker’s own again. The only fixes inside
+      the dialog: the colour-swatch strips get their width back (a 1.12 bug that showed bare labels).</p>
+    <p><b>Updates finally reach you.</b> The offline shell cache used to keep serving old packs forever
+      (that’s why a fresh deploy could look like “nothing changed”). <code>service-worker.js</code> v3 and
+      <code>update-loader.js</code> v1.25 now keep <code>updateindex.html</code>, <code>sitedeck.html</code> and the
+      loader out of the stale-cache path: after deploying, reload once — from then on every pack propagates by itself.</p>
+    <p><b>SiteDeck v1.4 rides along</b> (separate file): the Inter variable font really embedded, a first-class
+      <b>Tracker</b> button to come back here, and <b>Erase everything</b> in Settings → Data.
+      <br><small>Deploy: replace <code>updateindex.html</code>, <code>sitedeck.html</code>,
+      <code>service-worker.js</code> and <code>update-loader.js</code> at the repo root, then reload once more.
+      No <code>index.html</code> change, no SQL migration. Curriculum totals stay
+      <b>245 chapters / 1,595 topics / 83 audit injections</b>.</small></p>
   </div>
 </section>
 
 <style>
   /* =====================================================================
-     UPDATE 1.24 · LIQUID GLASS  (SiteDeck skin for the tracker)
+     UPDATE 1.25 · LIQUID GLASS THEME  (SiteDeck skin for the tracker)
      Every rule is gated behind html[data-upx-glass="1"] — the attribute is
      set by SSC_GLASS124 and can be switched off in Settings → Appearance.
+     The Settings dialog is NOT restyled here: it keeps the tracker's own
+     1.12 design. Only the swatch-strip bug fix below touches #upx-ds.
      ===================================================================== */
-
   /* ---------- token layer : light = Porcelain glass ---------- */
   html[data-upx-glass="1"] {
     --upxg-blur: 22px;
@@ -3290,193 +3270,20 @@
   html[data-upx-glass="1"] .stat-label,
   html[data-upx-glass="1"] .crumb { letter-spacing: .06em; }
 
-  /* =====================================================================
-     UPDATE 1.24 · SETTINGS = SITEDECK SETTINGS  (#upx-ds restyle)
-     Same design language as sitedeck.html's settings drawer.
-     ===================================================================== */
-  #upx-ds { background: rgba(255,255,255,.80); }
-  html[data-theme="dark"] #upx-ds { background: rgba(10,12,17,.82); }
-  html[data-upx-glass="1"] #upx-ds,
-  html[data-upx-glass="1"][data-theme="dark"] #upx-ds {
-    background: rgba(238,240,247,.72);
-    backdrop-filter: blur(30px) saturate(1.5); -webkit-backdrop-filter: blur(30px) saturate(1.5);
-  }
-  html[data-upx-glass="1"][data-theme="dark"] #upx-ds { background: rgba(9,11,17,.74); }
-
-  #upx-ds .upx-ds-nav {
-    width: 238px; padding: 24px 12px 20px;
-    background: rgba(255,255,255,.42); border-right: 1px solid var(--line, #e3e4e8);
-  }
-  html[data-theme="dark"] #upx-ds .upx-ds-nav { background: rgba(255,255,255,.03); }
-  #upx-ds .upx-ds-navhead {
-    font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--subtle, #8a8d96); margin: 18px 12px 8px;
-  }
-  #upx-ds .upx-ds-navhead:first-child { margin-top: 0; }
-  #upx-ds .upx-ds-navbtn {
-    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-    background: none; border: 0; border-radius: 11px; padding: 9px 11px; margin: 2px 0;
-    font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -.005em;
-    color: var(--muted, #676a73); cursor: pointer;
-    transition: background .15s, color .15s, transform .15s;
-  }
-  #upx-ds .upx-ds-navbtn:hover { background: rgba(120,130,160,.14); color: var(--text, #2e3036); transform: translateX(1px); }
-  #upx-ds .upx-ds-navbtn.sel {
-    background: rgba(88,101,242,.14); color: var(--text, #2e3036); font-weight: 700;
-    box-shadow: inset 0 0 0 1px rgba(88,101,242,.30);
-  }
-  @supports (color-mix(in srgb, red 50%, blue)) {
-    #upx-ds .upx-ds-navbtn.sel {
-      background: color-mix(in srgb, var(--accent, #5865f2) 15%, transparent);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #5865f2) 34%, transparent);
-    }
-    #upx-ds .upx-ds-navbtn:hover { background: color-mix(in srgb, var(--accent, #5865f2) 8%, transparent); }
-  }
-  /* nav icons, drawn with the current colour through a mask */
-  @supports ((mask-image: url("data:,")) or (-webkit-mask-image: url("data:,"))) {
-    #upx-ds .upx-ds-navbtn::before {
-      content: ""; width: 17px; height: 17px; flex: none; background: currentColor;
-      mask-repeat: no-repeat; mask-position: center; mask-size: contain;
-      -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
-    }
-    #upx-ds .upx-ds-navbtn[data-cat="profile"]::before {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.8 20a7.2 7.2 0 0 1 14.4 0'/%3E%3C/svg%3E");
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.8 20a7.2 7.2 0 0 1 14.4 0'/%3E%3C/svg%3E");
-    }
-    #upx-ds .upx-ds-navbtn[data-cat="account"]::before {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 2.5v5.7c0 4.3-3 8-7 9.3-4-1.3-7-5-7-9.3V5.5z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 2.5v5.7c0 4.3-3 8-7 9.3-4-1.3-7-5-7-9.3V5.5z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
-    }
-    #upx-ds .upx-ds-navbtn[data-cat="appearance"]::before {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-3.9-4-7-9-7z'/%3E%3Ccircle cx='7.8' cy='11' r='1.1'/%3E%3Ccircle cx='10.6' cy='7.4' r='1.1'/%3E%3Ccircle cx='15.2' cy='8.2' r='1.1'/%3E%3C/svg%3E");
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-3.9-4-7-9-7z'/%3E%3Ccircle cx='7.8' cy='11' r='1.1'/%3E%3Ccircle cx='10.6' cy='7.4' r='1.1'/%3E%3Ccircle cx='15.2' cy='8.2' r='1.1'/%3E%3C/svg%3E");
-    }
-    #upx-ds .upx-ds-navbtn[data-cat="study"]::before {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a1.6 1.6 0 0 0-1.6-1.6H4z'/%3E%3Cpath d='M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a1.6 1.6 0 0 1 1.6-1.6H20z'/%3E%3C/svg%3E");
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a1.6 1.6 0 0 0-1.6-1.6H4z'/%3E%3Cpath d='M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a1.6 1.6 0 0 1 1.6-1.6H20z'/%3E%3C/svg%3E");
-    }
-    #upx-ds .upx-ds-navbtn[data-cat="updates"]::before {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2.2'/%3E%3Ccircle cx='9' cy='17' r='2.2'/%3E%3C/svg%3E");
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2.2'/%3E%3Ccircle cx='9' cy='17' r='2.2'/%3E%3C/svg%3E");
-    }
-  }
-
-  #upx-ds .upx-ds-main { background: transparent; }
-  #upx-ds .upx-ds-head { padding: 20px 24px 8px; }
-  #upx-ds .upx-ds-head h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.015em; color: var(--text, #2e3036); }
-  #upx-ds .upx-ds-close {
-    background: none; border: 1px solid var(--line, #e3e4e8); border-radius: 10px;
-    color: var(--muted, #676a73); font: inherit; font-size: 11px; font-weight: 600;
-    padding: 5px 12px; cursor: pointer; transition: .15s;
-  }
-  #upx-ds .upx-ds-close:hover { color: var(--text, #2e3036); border-color: var(--subtle, #8a8d96); background: rgba(120,130,160,.12); }
-  #upx-ds .upx-ds-pane { flex: 1; overflow-y: auto; padding: 8px 24px 40px; max-width: 760px; }
-  #upx-ds .upx-ds-pane h3 {
-    font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--subtle, #8a8d96); margin: 24px 0 12px; padding-bottom: 7px;
-    border-bottom: 1px solid var(--line, #e3e4e8);
-  }
-  #upx-ds .upx-ds-pane h3:first-child { margin-top: 6px; }
-  #upx-ds .upx-ds-pane label { font-size: 12.5px; font-weight: 600; color: var(--muted, #676a73); margin: 12px 0 5px; }
-  #upx-ds .upx-ds-pane small { color: var(--subtle, #8a8d96); font-size: 11.5px; line-height: 1.5; }
-  #upx-ds .upx-ds-pane input[type=text],
-  #upx-ds .upx-ds-pane input[type=date],
-  #upx-ds .upx-ds-pane input[type=number],
-  #upx-ds .upx-ds-pane input[type=password],
-  #upx-ds .upx-ds-pane textarea {
-    width: 100%; box-sizing: border-box; padding: 10px 12px;
-    border: 1px solid var(--line, #e3e4e8); border-radius: 11px; font: inherit; font-size: 13px;
-    background: rgba(255,255,255,.60); color: var(--text, #2e3036); transition: border-color .15s, box-shadow .15s;
-  }
-  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=text],
-  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=date],
-  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=number],
-  html[data-theme="dark"] #upx-ds .upx-ds-pane input[type=password],
-  html[data-theme="dark"] #upx-ds .upx-ds-pane textarea { background: rgba(255,255,255,.05); }
-  #upx-ds .upx-ds-pane input:focus,
-  #upx-ds .upx-ds-pane textarea:focus {
-    outline: none; border-color: var(--accent, #5865f2);
-    box-shadow: 0 0 0 3px rgba(88,101,242,.20);
-  }
-  #upx-ds .upx-ds-grid { gap: 10px; }
-  #upx-ds .upx-ds-mode,
-  #upx-ds .upx-ds-swatch {
-    border: 1px solid var(--line, #e3e4e8); border-radius: 12px; background: rgba(255,255,255,.50);
-    color: var(--muted, #676a73); font-weight: 600; transition: transform .15s, box-shadow .15s, border-color .15s;
-  }
-  html[data-theme="dark"] #upx-ds .upx-ds-mode,
-  html[data-theme="dark"] #upx-ds .upx-ds-swatch { background: rgba(255,255,255,.045); }
-  #upx-ds .upx-ds-mode:hover,
-  #upx-ds .upx-ds-swatch:hover { transform: translateY(-2px); border-color: var(--subtle, #8a8d96); }
-  /* SiteDeck selects with an accent ring, never a hard 2px border */
-  #upx-ds .upx-ds-mode.sel,
-  #upx-ds .upx-ds-swatch.sel {
-    border: 1px solid transparent; color: var(--text, #2e3036);
-    box-shadow: 0 0 0 2px rgba(88,101,242,.65), 0 10px 24px -14px rgba(88,101,242,.9);
-    background: rgba(88,101,242,.12);
-  }
-  @supports (color-mix(in srgb, red 50%, blue)) {
-    #upx-ds .upx-ds-mode.sel,
-    #upx-ds .upx-ds-swatch.sel {
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #5865f2) 68%, transparent);
-      background: color-mix(in srgb, var(--accent, #5865f2) 13%, transparent);
-    }
-  }
-  #upx-ds .upx-ds-swatch i { border-radius: 7px; }
-  #upx-ds .upx-pcard { border-radius: 14px; border-color: var(--line, #e3e4e8); box-shadow: var(--shadow, none); }
-
-  /* ---------- SiteDeck-style rows / switches injected into the panes ----------
-     Selectors are prefixed with #upx-ds .upx-ds-pane so they always outrank
-     update 1.12's own pane rules (e.g. "#upx-ds .upx-ds-pane label{display:block}"
-     which would otherwise flatten the switch label back to a block box).   */
-  #upx-ds .upx-g-group { margin-top: 6px; }
-  #upx-ds .upx-ds-pane .upx-g-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    padding: 13px 14px; margin: 9px 0; border: 1px solid var(--line, #e3e4e8); border-radius: 13px;
-    background: rgba(255,255,255,.50);
-  }
-  html[data-theme="dark"] #upx-ds .upx-ds-pane .upx-g-row { background: rgba(255,255,255,.045); }
-  #upx-ds .upx-ds-pane .upx-g-row > div:first-child { min-width: 0; }
-  #upx-ds .upx-ds-pane .upx-g-title { font-size: 13.5px; font-weight: 650; color: var(--text, #2e3036); letter-spacing: -.005em; }
-  #upx-ds .upx-ds-pane .upx-g-sub { font-size: 11.5px; line-height: 1.5; color: var(--subtle, #8a8d96); margin-top: 3px; }
-  #upx-ds .upx-ds-pane .upx-g-switch {
-    position: relative; display: inline-flex; cursor: pointer; flex: none; margin: 0;
-  }
-  #upx-ds .upx-ds-pane .upx-g-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-  #upx-ds .upx-ds-pane .upx-g-track {
-    display: block; width: 44px; height: 25px; border-radius: 99px; position: relative; transition: .2s;
-    background: rgba(120,130,160,.28); border: 1px solid var(--line, #e3e4e8);
-  }
-  #upx-ds .upx-ds-pane .upx-g-track::after {
-    content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--text, #2e3036); transition: .2s cubic-bezier(.3,1.4,.5,1);
-  }
-  #upx-ds .upx-ds-pane .upx-g-switch input:checked + .upx-g-track { background: var(--accent, #5865f2); border-color: transparent; }
-  #upx-ds .upx-ds-pane .upx-g-switch input:checked + .upx-g-track::after { transform: translateX(19px); background: #fff; }
-  #upx-ds .upx-ds-pane .upx-g-switch input:focus-visible + .upx-g-track { outline: 2px solid var(--accent, #5865f2); outline-offset: 2px; }
-  #upx-ds .upx-ds-pane .upx-g-danger {
-    border: 1px solid rgba(244,63,94,.32); background: rgba(244,63,94,.07);
-    border-radius: 13px; padding: 3px 14px 12px; margin: 10px 0;
-  }
-  #upx-ds .upx-ds-pane .upx-g-danger .upx-g-title { color: #c81e37; }
-  html[data-theme="dark"] #upx-ds .upx-ds-pane .upx-g-danger .upx-g-title { color: #ff7d90; }
-  /* 1.12 bug: the palette strip inside each swatch collapsed to 0 px wide, so the
-     colour theme picker showed bare labels. Give the strip its width back. */
+  /* ---------- 1.12 bug fix (carried from 1.24): palette strip width ----------
+     The colour strip inside each .upx-ds-swatch collapsed to 0 px wide, so the
+     colour-theme picker showed bare labels. Give the strip its width back.
+     This is the ONLY dialog rule 1.25 adds — the dialog design stays 1.12's. */
   #upx-ds .upx-ds-swatch i { display: block; width: 100%; flex: none; border-radius: 7px; }
-  @media (max-width: 700px) {
-    #upx-ds .upx-ds-nav { width: 158px; padding: 18px 8px 14px; }
-    #upx-ds .upx-ds-navbtn { font-size: 12.5px; padding: 8px 9px; gap: 8px; }
-    #upx-ds .upx-ds-pane .upx-g-row { flex-wrap: wrap; }
-  }
 </style>
 
 <script>
-  /* ---------- UPDATE 1.24 · liquid glass engine + SiteDeck-twin settings ---------- */
+  /* ---------- UPDATE 1.25 · liquid glass engine (original settings kept) ---------- */
   (function () {
     'use strict';
 
     var KEY = 'upxGlass124';
-    var VER = '1.24';
+    var VER = '1.25';
 
     function readPref() {
       try { var v = localStorage.getItem(KEY); return v === null ? true : v === '1'; }
@@ -3489,43 +3296,40 @@
       return !!(el && el.getAttribute('data-upx-glass') === '1');
     }
 
+    /* keep the On/Off picker buttons in step with the engine */
+    function syncControls(on) {
+      var btns = document.querySelectorAll('#upx-ds [data-upx15="glass"]');
+      for (var i = 0; i < btns.length; i++) {
+        var isOn = btns[i].getAttribute('data-glass') === 'on';
+        btns[i].classList.toggle('sel', isOn ? !!on : !on);
+      }
+    }
+
     function apply(on, remember) {
       var el = document.documentElement;
       if (!el) return;
       if (on) el.setAttribute('data-upx-glass', '1');
       else el.removeAttribute('data-upx-glass');
       if (remember !== false) writePref(on);
-      /* keep every injected switch in step */
-      var boxes = document.querySelectorAll('#upx-g-toggle');
-      for (var i = 0; i < boxes.length; i++) boxes[i].checked = !!on;
-      var chip = document.getElementById('upx-g-chip');
-      if (chip) chip.textContent = on ? 'On' : 'Off';
+      syncControls(on);
     }
 
     function toggle() { apply(!enabled()); return enabled(); }
 
-    /* ---- the SiteDeck-style block injected into Settings → Appearance ---- */
+    /* ---- the picker, built from the dialog's OWN markup language ----
+       h3 + .upx-ds-grid + .upx-ds-mode buttons with .sel — exactly how the
+       1.12 Appearance pane renders "Theme mode". No new dialog CSS.        */
     function blockHTML() {
       return '' +
-        '<div class="upx-g-group" id="upx-g-block">' +
+        '<div id="upx-g-block">' +
           '<h3>Liquid glass</h3>' +
-          '<div class="upx-g-row">' +
-            '<div>' +
-              '<div class="upx-g-title">Liquid glass theme &nbsp;<span class="upx-g-sub" id="upx-g-chip" style="display:inline"></span></div>' +
-              '<div class="upx-g-sub">The SiteDeck look for the whole tracker: an aurora background, translucent panels with real ' +
-                'backdrop blur, soft borders and SiteDeck’s type scale — in both light and dark mode. Your colour palette and ' +
-                'light/dark choice are untouched. Off restores the original flat skin.</div>' +
-            '</div>' +
-            '<label class="upx-g-switch"><input type="checkbox" id="upx-g-toggle"><span class="upx-g-track"></span></label>' +
+          '<div class="upx-ds-grid">' +
+            '<button type="button" class="upx-ds-mode" data-upx15="glass" data-glass="on">On — glass</button>' +
+            '<button type="button" class="upx-ds-mode" data-upx15="glass" data-glass="off">Off — original</button>' +
           '</div>' +
-          '<div class="upx-g-row">' +
-            '<div>' +
-              '<div class="upx-g-title">SiteDeck launchpad</div>' +
-              '<div class="upx-g-sub">Your link deck lives in <b>sitedeck.html</b> beside the tracker — same account, same design ' +
-                'language, and it has a <b>Tracker</b> button to come back here.</div>' +
-            '</div>' +
-            '<button class="button secondary upx-sd-open" type="button">Open SiteDeck</button>' +
-          '</div>' +
+          '<small>SiteDeck’s liquid-glass look for the whole tracker: an aurora background and translucent ' +
+            'panels with real backdrop blur, in light and dark. Your colour palette and light/dark choice are ' +
+            'untouched. <b>Off</b> restores the original flat skin. Saved on this device.</small>' +
         '</div>';
     }
 
@@ -3543,20 +3347,18 @@
       injecting = true;
       try {
         pane.insertAdjacentHTML('beforeend', blockHTML());
-        var box = pane.querySelector('#upx-g-toggle');
-        if (box) {
-          box.checked = enabled();
-          box.addEventListener('change', function () {
-            apply(box.checked);
+        var btns = pane.querySelectorAll('[data-upx15="glass"]');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            apply(this.getAttribute('data-glass') === 'on');
             try {
               if (typeof window.toast === 'function') {
-                window.toast(box.checked ? 'Liquid glass theme on' : 'Liquid glass theme off — original skin', 'sparkle');
+                window.toast(enabled() ? 'Liquid glass theme on' : 'Liquid glass theme off — original skin', 'sparkle');
               }
             } catch (e) {}
           });
         }
-        var chip = pane.querySelector('#upx-g-chip');
-        if (chip) chip.textContent = enabled() ? 'On' : 'Off';
+        syncControls(enabled());
       } catch (e) {}
       injecting = false;
     }
@@ -3602,13 +3404,13 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 
-    console.log('[upx-1.24] liquid glass ' + (enabled() ? 'ON' : 'OFF') + ' · settings restyled · window.SSC_GLASS124');
+    console.log('[upx-1.25] liquid glass ' + (enabled() ? 'ON' : 'OFF') + ' · original settings design · window.SSC_GLASS124');
   })();
 </script>
 
-<!-- ==================== UPDATE 1.25 · paste the next section here ====================
-<section class="upx-section" data-version="1.25" id="update-1-25"> … </section>
+<!-- ==================== UPDATE 1.26 · paste the next section here ====================
+<section class="upx-section" data-version="1.26" id="update-1-26"> … </section>
 <style> … upx- prefixed CSS … </style>
 <script> … JS … </script>
 =================================================================================== -->
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61b2f424e51aab8',t:'MTc5NTg4NzkwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61b2f424e51aab8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61b62216cbc2055',t:'MTc5NTg4OTk5MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61b62216cbc2055',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
