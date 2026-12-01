@@ -570,6 +570,14 @@ textarea{resize:vertical;min-height:64px;line-height:1.5}
 .ex-chip button{position:absolute;top:4px;right:6px;border:0;background:transparent;cursor:pointer;color:#20150a;opacity:.6;font-size:14px}
 .ex-chip button:hover{opacity:1}
 @media (max-width:760px){ .pdf-body{flex-direction:column} .pdf-side{width:100%;max-height:38vh;border-left:0;border-top:1px solid var(--border)} }
+/* ---- pack 1.30 · keep the browser out of the search box ---- */
+@keyframes sdAutofill130{ from{ outline-color:inherit } to{ outline-color:inherit } }
+.search input:-webkit-autofill,
+.search input:-webkit-autofill:hover,
+.search input:-webkit-autofill:focus{
+  animation-name:sdAutofill130; animation-duration:.001s; animation-iteration-count:1;
+  -webkit-text-fill-color:var(--text); transition:background-color 99999s ease 0s;
+}
 </style>
 </head>
 <body>
@@ -671,7 +679,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.5}
 
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <input id="search" type="text" placeholder="Search sites, URLs and notes…" autocomplete="off" spellcheck="false" aria-label="Search sites">
+        <input id="search" type="search" name="sd-search-q130" placeholder="Search sites, URLs and notes…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="searchbox" aria-label="Search sites" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-bwignore="true">
         <button class="s-clear hidden" id="searchClear" type="button" aria-label="Clear search" title="Clear search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -850,7 +858,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.5}
         <span class="hint hide-sm"><kbd>Ctrl</kbd><kbd>K</kbd> palette</span>
         <span class="hint hide-sm"><kbd>N</kbd> new</span>
         <span class="hint"><kbd>/</kbd> search</span>
-        <span>SiteDeck <b>v1.7</b></span>
+        <span>SiteDeck <b>v1.8</b></span>
       </span>
     </footer>
   </div>
@@ -3422,6 +3430,111 @@ function renderPdfEx(){
   if(!((viewingPdf&&viewingPdf.excerpts)||[]).length) list.innerHTML='<div class="f-hint">No highlights yet — paste a key line below and pick a colour.</div>';
 }
 
+
+/* ============================================================
+   13c · search hijack guard (pack 1.30)
+   The search box is transient state: any text inside it filters the
+   whole deck. Browsers autofill the single top-of-page text field with
+   the saved account email (login heuristic) and a restored form value
+   can land after boot — that is why the deck "sometimes vanishes,
+   sometimes shows". A bulk value that no keystroke/paste/composition
+   produced is therefore discarded. Real typing, IME composition and
+   pasted text are never touched.
+   ============================================================ */
+var SD_OWNER130 = '', SD_HUMAN130 = 0, SD_WARNED130 = false, SD_SWEEPING130 = false;
+function sdInputDesc130(){
+  if(typeof HTMLInputElement==='undefined') return null;
+  try{ return Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'); }catch(e){ return null; }
+}
+function sdNativeSet130(v){
+  var el=$('#search'), d=sdInputDesc130(); if(!el || !d) return;
+  d.set.call(el, v==null ? '' : String(v));
+}
+function sdNativeGet130(){
+  var el=$('#search'), d=sdInputDesc130(); if(!el || !d) return '';
+  return d.get.call(el) || '';
+}
+function sdHuman130(){ SD_HUMAN130 = Date.now(); }
+function sdHumanRecent130(){ return (Date.now() - SD_HUMAN130) < 1200; }
+/* an incremental edit (one char in/out) is a human; a bulk insert is not */
+function sdLooksTyped130(prev, next){
+  prev = prev || ''; next = next || '';
+  if(!prev) return next.length <= 2;                                                /* autofill is a bulk insert */
+  if(next === prev) return true;
+  if(next.indexOf(prev) === 0 && (next.length - prev.length) <= 3) return true;     /* a few chars appended */
+  if(prev.indexOf(next) === 0 && next.length < prev.length) return true;            /* text removed */
+  if(next.length === prev.length){                                                  /* IME replace */
+    for(var i=0;i<prev.length;i++){ if(prev[i]!==next[i]) return true; }
+  }
+  return false;
+}
+function sdWipeSearch130(why){
+  if(SD_SWEEPING130) return;
+  SD_SWEEPING130 = true;
+  try{
+    SD_OWNER130 = '';
+    sdNativeSet130('');
+    query='';
+    try{ syncSearchUI(); renderGrid(); renderHead(); renderStatus(); }catch(e){}
+    if(!SD_WARNED130){
+      SD_WARNED130 = true;
+      try{ toast('Your browser auto-filled the search box — cleared, nothing hides now'); }catch(e){}
+    }
+  } finally { SD_SWEEPING130 = false; }
+}
+function installSearchGuard130(){
+  var el=$('#search'), D=sdInputDesc130();
+  if(!el || !D || el.__sd130) return;        /* non-DOM host (unit harness) → no-op */
+  el.__sd130 = 1;
+  /* 1 · every signal a human can produce while editing */
+  ['keydown','keypress','beforeinput','paste','cut','drop','compositionstart','compositionupdate'].forEach(function(t){
+    el.addEventListener(t,function(e){
+      if(t==='beforeinput' && e && /^insertReplacementText$/.test(e.inputType||'')) return;  /* autofill's signature */
+      sdHuman130();
+    },true);
+  });
+  /* 2 · writes made through JS (extensions, password managers, other scripts) */
+  try{
+    Object.defineProperty(el,'value',{
+      configurable:true, enumerable:true,
+      get:function(){ return D.get.call(el); },
+      set:function(v){
+        var str = (v==null) ? '' : String(v);
+        if(str && !sdHumanRecent130() && !sdLooksTyped130(SD_OWNER130,str) && !SD_SWEEPING130){
+          D.set.call(el,'');
+          setTimeout(function(){ sdWipeSearch130('setter'); },0);
+          return;
+        }
+        D.set.call(el,str);
+        if(str) SD_OWNER130 = str;
+      }
+    });
+  }catch(e){}
+  /* 3 · the decisive detector: value changed without human activity behind it */
+  function check(why,e){
+    if(SD_SWEEPING130) return;
+    var v = sdNativeGet130();
+    if(!v){ SD_OWNER130=''; return; }
+    if(v === SD_OWNER130) return;                                   /* already accepted */
+    var typed = (e && e.inputType) ? /^(insertText|deleteContent|insertFromPaste|insertComposition|insertLineBreak)/.test(e.inputType) : false;
+    if(typed || sdHumanRecent130() || sdLooksTyped130(SD_OWNER130,v)){ SD_OWNER130 = v; return; }
+    sdWipeSearch130(why);
+  }
+  el.addEventListener('input',function(e){ setTimeout(function(){ check('input',e); },0); },true);
+  el.addEventListener('change',function(e){ check('change',e); },true);
+  /* 4 · safety net for restores that fire no event at all */
+  var tick = function(){ try{ if(!document.hidden) check('tick'); }catch(e){} };
+  [0,150,400,900,1600,2600,4000].forEach(function(ms){ setTimeout(tick,ms); });
+  setInterval(tick,1500);
+  window.addEventListener('pageshow',function(){ setTimeout(tick,30); });
+  window.addEventListener('focus',function(){ setTimeout(tick,150); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(tick,100); });
+  /* 5 · the only browser signal that identifies a real autofill */
+  el.addEventListener('animationstart',function(e){
+    if(e.animationName==='sdAutofill130') setTimeout(function(){ sdWipeSearch130('autofill'); },0);
+  },true);
+}
+
 /* ============================================================
    14 · boot
    ============================================================ */
@@ -3431,6 +3544,7 @@ function init(){
   applyTheme();
   renderAll();
   syncSearchUI();
+  installSearchGuard130();   /* v1.8 — browser autofill can never hide the deck */
   wire();
   initSync();                       /* v1.2 — per-account cloud sync, local-first */
   if(state.settings.pinOn && state.settings.pin) showLock();
@@ -3457,7 +3571,7 @@ var SAVE_WATCHERS_127 = [];
 window.SITEDECK = {
   applyTheme: applyTheme, writeLocal: writeLocal, setDrawer: setDrawer,
   watchSave127: function (fn) { SAVE_WATCHERS_127.push(fn); },
-  version:'1.7',
+  version:'1.8',
   get state(){ return state; },
   goTracker:goTracker, trackerURL:trackerURL, eraseEverything:eraseEverything, syncEraseRow:syncEraseRow,
   set state(v){ state=v; },
@@ -3545,7 +3659,7 @@ else init();
       }
       var g0 = readG();
       if (g0) applyG(g0); else publish();
-      console.log('[sitedeck v1.7] global settings bridge · window.SITEDECK_GLOBE127');
+      console.log('[sitedeck v1.8] global settings bridge · window.SITEDECK_GLOBE127');
     }
 
     /* The app is a module: it creates window.SITEDECK BEFORE it hydrates
@@ -3557,12 +3671,12 @@ else init();
     var tries = 0;
     (function wait() {
       if (ready()) { init(); return; }
-      if (++tries > 400) { console.warn('[sitedeck v1.7] bridge: app never became ready'); return; }
+      if (++tries > 400) { console.warn('[sitedeck v1.8] bridge: app never became ready'); return; }
       setTimeout(wait, 50);
     })();
 
     window.SITEDECK_GLOBE127 = { read: readG, apply: applyG, publish: publish, palByHex: palByHex };
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a632e1a70cb5062f',t:'MTc5NjEzNjM4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a632e1a70cb5062f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a633067eafe92055',t:'MTc5NjEzNzg5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a633067eafe92055',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
