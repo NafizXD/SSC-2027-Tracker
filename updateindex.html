@@ -135,6 +135,16 @@
             (4) SAFETY RULE: nothing in this pack can delete progress data —
                 the app store key is never cleared by pack code (guarded by
                 tests); SiteDeck's erase stays SiteDeck-only.
+     v1.27→ ONE GLOBAL SETTINGS STORE (tracker + SiteDeck share it):
+            localStorage["ssc-global-v1"] = { mode, palette, accent, glass }.
+            Change theme mode, colour or liquid glass in EITHER app and the
+            other follows — live via storage events, and at every boot.
+            Tracker mode maps to SiteDeck's theme family (dark five /
+            light two); the tracker's 7 palettes and SiteDeck's 12 accents
+            share one accent hex (a SiteDeck-only hex overrides the tracker
+            accent inline). SiteDeck v1.5 carries the other half of the
+            bridge. Per-app extras (PIN, sync, goals, card style…) stay
+            per-app by nature.
             • verifies app DATA against the NCTB book contents you OCR'd
             • auto-fixes wrong titles/authors + inserts the missing poem
               (রানার) at runtime — index.html still never rewritten
@@ -909,7 +919,7 @@
 
     var CARD_KEY = 'upxShowCards';
     var TAB_KEY  = 'upxAuthTabChosen';
-    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21', 'update-1-22', 'update-1-23', 'update-1-25', 'update-1-26'];
+    var CARD_IDS = ['update-1-2', 'update-1-3', 'update-1-4', 'update-1-5', 'update-1-6', 'update-1-7', 'update-1-8', 'update-1-9', 'update-1-10', 'update-1-11', 'update-1-12', 'update-1-13', 'update-1-14', 'update-1-15', 'update-1-16', 'update-1-17', 'update-1-18', 'update-1-19', 'update-1-20', 'update-1-21', 'update-1-22', 'update-1-23', 'update-1-25', 'update-1-26', 'update-1-27'];
 
     function cardsWanted() {
       try { return localStorage.getItem(CARD_KEY) === '1'; } catch (e) { return false; }
@@ -4023,9 +4033,186 @@
   })();
 </script>
 
-<!-- ==================== UPDATE 1.27 · paste the next section here ====================
-<section class="upx-section" data-version="1.27" id="update-1-27"> … </section>
+<!-- ==================== UPDATE 1.27 · ONE GLOBAL SETTINGS STORE ==================== -->
+<section class="upx-section" data-version="1.27" id="update-1-27">
+  <div class="upx-card">
+    <span class="upx-badge">UPDATE 1.27</span>
+    <h2>One settings store for both apps — truly global</h2>
+    <p><b>Settings are no longer two systems that look alike.</b> The tracker and SiteDeck now read and write
+      ONE preference store (<code>localStorage["ssc-global-v1"]</code>): theme mode, accent colour and liquid
+      glass. Change them in Settings here, or in SiteDeck’s Appearance drawer — the other app follows
+      <b>live</b> if it’s open in another tab, and always agrees on the next load.</p>
+    <p><b>How the two vocabularies map.</b> Tracker <i>Light / Dark / Same as device</i> ↔ SiteDeck’s theme
+      families (Midnight·Graphite·Ocean·Aurora·Plum = dark, Sand·Porcelain = light). The tracker’s 7 palettes
+      and SiteDeck’s 12 accent swatches share one accent hex; pick a SiteDeck-only hex and the tracker wears it
+      as an accent override while keeping its palette tints. Liquid glass stays the tracker’s surface theme,
+      but its on/off lives in the same global store.</p>
+    <p><b>What stays per-app (by nature):</b> SiteDeck’s PIN, auto-lock, card style/density/background, sync
+      options; the tracker’s daily goal, planning target, profile text/avatar, developer tools. None of those
+      overlap, so none of them fight.</p>
+    <br><small>Deploy: replace <code>updateindex.html</code> AND <code>sitedeck.html</code> (v1.5 carries the
+      other half of the bridge); service-worker / loader unchanged since 1.25. Reload once more. No
+      <code>index.html</code> change, no SQL. Curriculum totals stay
+      <b>245 chapters / 1,595 topics / 83 audit injections</b>.</small>
+  </div>
+</section>
+
+<script>
+  /* ---------- UPDATE 1.27 · GLOBAL SETTINGS BRIDGE (tracker half) ---------- */
+  (function () {
+    'use strict';
+
+    var GKEY = 'ssc-global-v1';
+    /* tracker palette -> the hex the app CSS puts in --accent (light mode) */
+    var PAL = { blurple: '#5865f2', ocean: '#367eac', violet: '#7659ad', rose: '#b25b73',
+                amber: '#a56c19', slate: '#596a84', sunset: '#b45e55' };
+
+    function palByHex(h) {
+      if (!h) return null;
+      h = String(h).toLowerCase();
+      for (var k in PAL) if (PAL[k] === h) return k;
+      return null;
+    }
+    function readG() { try { var v = localStorage.getItem(GKEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+    function writeG(g) { g.v = 1; g.t = Date.now(); try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch (e) {} }
+    function profile() { return (typeof store !== 'undefined' && store && store.profile) ? store.profile : null; }
+    function commitApp() {
+      if (typeof commit === 'function') { try { commit(); } catch (e) {} }
+      if (typeof applyTheme === 'function') { try { applyTheme(); } catch (e) {} }
+    }
+
+    function syncDialogControls(g) {
+      var ds = document.getElementById('upx-ds');
+      if (!ds) return;
+      var modes = ds.querySelectorAll('[data-upx12="mode"]');
+      for (var i = 0; i < modes.length; i++) modes[i].classList.toggle('sel', modes[i].getAttribute('data-mode') === g.mode);
+      var sws = ds.querySelectorAll('[data-upx12="palette"]');
+      for (var j = 0; j < sws.length; j++) sws[j].classList.toggle('sel', sws[j].getAttribute('data-pal') === g.palette);
+    }
+
+    function applyMode(mode) {
+      var p = profile();
+      if (p) {
+        p.followDeviceTheme = (mode === 'device');
+        if (mode !== 'device') p.theme = mode;
+        commitApp();
+      } else {
+        var dark = mode === 'device'
+          ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
+          : mode === 'dark';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      }
+    }
+    function applyPalette(pal) {
+      var p = profile();
+      if (p && pal && PAL[pal]) { p.palette = pal; commitApp(); }
+    }
+    function applyAccent(accent, pal) {
+      var el = document.documentElement;
+      if (accent && (!pal || PAL[pal] !== String(accent).toLowerCase())) el.style.setProperty('--accent', accent);
+      else el.style.removeProperty('--accent');
+    }
+    function applyGlass(on) { if (window.SSC_GLASS124) window.SSC_GLASS124.apply(!!on); }
+
+    function applyG(g) {
+      if (!g) return;
+      applyMode(g.mode);
+      applyPalette(g.palette);
+      applyAccent(g.accent, g.palette);
+      applyGlass(g.glass !== false);
+      syncDialogControls(g);
+    }
+
+    function seed() {
+      var p = profile();
+      var mode = p ? (p.followDeviceTheme === true ? 'device' : (p.theme === 'dark' ? 'dark' : 'light'))
+                   : ((window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+      var pal = (p && p.palette && PAL[p.palette]) ? p.palette : 'blurple';
+      var g = { mode: mode, palette: pal, accent: PAL[pal],
+                glass: window.SSC_GLASS124 ? window.SSC_GLASS124.pref() : true };
+      writeG(g);
+      return g;
+    }
+
+    function publish(patch) {
+      var g = readG() || seed();
+      for (var k in patch) g[k] = patch[k];
+      if (patch.palette && !patch.accent) g.accent = PAL[patch.palette] || g.accent;
+      if (patch.accent && patch.palette === undefined) g.palette = palByHex(patch.accent);
+      writeG(g);
+      return g;
+    }
+
+    /* ---- write paths: tracker settings clicks (after 1.12's own handler) ---- */
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-upx12="mode"],[data-upx12="palette"]') : null;
+      if (!t) return;
+      setTimeout(function () {
+        var p = profile();
+        if (!p) return;
+        publish({ mode: p.followDeviceTheme === true ? 'device' : (p.theme === 'dark' ? 'dark' : 'light'),
+                  palette: p.palette || 'blurple', accent: PAL[p.palette || 'blurple'] });
+      }, 0);
+    }, true);
+    document.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'upx-g-toggle') publish({ glass: !!ev.target.checked });
+    }, true);
+
+    /* ---- console handles stay global-aware ---- */
+    if (window.SSC_GLASS124) {
+      var G = window.SSC_GLASS124;
+      ['on', 'off', 'toggle', 'apply'].forEach(function (m) {
+        var orig = G[m];
+        G[m] = function () { var r = orig.apply(G, arguments); publish({ glass: G.enabled() }); return r; };
+      });
+    }
+
+    /* ---- live sync: the other app / other tabs ---- */
+    window.addEventListener('storage', function (e) {
+      if (e.key !== GKEY || !e.newValue) return;
+      try { applyG(JSON.parse(e.newValue)); } catch (err) {}
+    });
+
+    /* device-mode followers re-resolve when the OS flips */
+    if (window.matchMedia) {
+      var mq = matchMedia('(prefers-color-scheme: dark)');
+      var onFlip = function () { var g = readG(); if (g && g.mode === 'device') applyMode('device'); };
+      if (mq.addEventListener) mq.addEventListener('change', onFlip);
+      else if (mq.addListener) mq.addListener(onFlip);
+    }
+
+    /* ---- "global" note at the top of Settings → Appearance ---- */
+    function note() {
+      var ds = document.getElementById('upx-ds');
+      if (!ds) return;
+      var pane = ds.querySelector('#upx-ds-pane');
+      if (!pane || !pane.querySelector('[data-upx12="mode"]')) return;
+      if (pane.querySelector('#upx-g-globalnote')) return;
+      pane.insertAdjacentHTML('afterbegin',
+        '<small id="upx-g-globalnote" style="display:block;margin:2px 0 10px;padding:8px 10px;' +
+        'border-left:2px solid var(--accent,#5865f2);background:rgba(120,130,160,.08);border-radius:0 8px 8px 0">' +
+        'Global settings — theme mode, accent colour and liquid glass are shared with <b>SiteDeck</b> in this ' +
+        'browser. Change them here or there; both apps follow live.</small>');
+    }
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(note).observe(document.body || document.documentElement, { childList: true, subtree: true });
+    }
+    document.addEventListener('click', function () { setTimeout(note, 0); }, true);
+
+    /* ---- boot: global wins; first run seeds from the legacy prefs ---- */
+    var g0 = readG();
+    if (!g0) g0 = seed(); else applyG(g0);
+
+    window.SSC_GLOBE127 = {
+      key: GKEY, read: readG, write: writeG, apply: applyG, seed: seed, publish: publish,
+      palettes: PAL, palByHex: palByHex
+    };
+    console.log('[upx-1.27] global settings ' + g0.mode + ' / ' + g0.palette + ' / glass ' + (g0.glass !== false) + ' · window.SSC_GLOBE127');
+  })();
+</script>
+
+<!-- ==================== UPDATE 1.28 · paste the next section here ====================
+<section class="upx-section" data-version="1.28" id="update-1-28"> … </section>
 <style> … upx- prefixed CSS … </style>
 <script> … JS … </script>
 =================================================================================== -->
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61b9728d9e7062f',t:'MTc5NTg5MjE2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61b9728d9e7062f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
