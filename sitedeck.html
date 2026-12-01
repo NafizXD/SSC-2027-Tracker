@@ -699,7 +699,7 @@ textarea{resize:vertical;min-height:64px;line-height:1.5}
         <span class="hint hide-sm"><kbd>Ctrl</kbd><kbd>K</kbd> palette</span>
         <span class="hint hide-sm"><kbd>N</kbd> new</span>
         <span class="hint"><kbd>/</kbd> search</span>
-        <span>SiteDeck <b>v1.4</b></span>
+        <span>SiteDeck <b>v1.5</b></span>
       </span>
     </footer>
   </div>
@@ -728,6 +728,14 @@ textarea{resize:vertical;min-height:64px;line-height:1.5}
 
     <!-- appearance -->
     <section class="panel on" data-panel="appearance">
+      <div class="f-group">
+        <div class="f-label">Global</div>
+        <div class="row" style="display:block">
+          <div class="r-title">Shared with the SSC tracker</div>
+          <div class="r-sub" id="sd-global-note">Theme family, accent and liquid glass follow one global
+            setting in this browser — the tracker mirrors them live.</div>
+        </div>
+      </div>
       <div class="f-group">
         <div class="f-label">Theme</div>
         <div class="theme-grid" id="themeGrid"></div>
@@ -3023,8 +3031,20 @@ function init(){
   }
 }
 /* Public handle — handy in the console and used by the sync self-tests. */
+/* pack 1.27 · global-settings bridge hooks (module-internal) */
+var SAVE_WATCHERS_127 = [];
+(function () {
+  var _s127 = save;
+  save = function () {
+    var r = _s127.apply(this, arguments);
+    for (var i = 0; i < SAVE_WATCHERS_127.length; i++) { try { SAVE_WATCHERS_127[i](); } catch (e) {} }
+    return r;
+  };
+})();
 window.SITEDECK = {
-  version:'1.4',
+  applyTheme: applyTheme, writeLocal: writeLocal, setDrawer: setDrawer,
+  watchSave127: function (fn) { SAVE_WATCHERS_127.push(fn); },
+  version:'1.5',
   get state(){ return state; },
   goTracker:goTracker, trackerURL:trackerURL, eraseEverything:eraseEverything, syncEraseRow:syncEraseRow,
   set state(v){ state=v; },
@@ -3041,5 +3061,95 @@ else init();
 
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61ac7f06b34b8f9',t:'MTc5NTg4MzY3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61ac7f06b34b8f9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+<script>
+  /* ---------- SiteDeck v1.5 · GLOBAL SETTINGS BRIDGE (pack 1.27) ----------
+     Classic script: the app is a module, so we wait for its public handle. */
+  (function () {
+    'use strict';
+    var GKEY = 'ssc-global-v1';
+    var DARK = ['midnight', 'graphite', 'ocean', 'aurora', 'plum'];
+    var PAL = { blurple: '#5865f2', ocean: '#367eac', violet: '#7659ad', rose: '#b25b73',
+                amber: '#a56c19', slate: '#596a84', sunset: '#b45e55' };
+
+    function isDarkTheme(id) { return DARK.indexOf(id) > -1; }
+    function palByHex(h) {
+      if (!h) return null;
+      h = String(h).toLowerCase();
+      for (var k in PAL) if (PAL[k] === h) return k;
+      return null;
+    }
+    function readG() { try { var v = localStorage.getItem(GKEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+    function writeG(g) { g.v = 1; g.t = Date.now(); try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch (e) {} }
+    function SD() { return window.SITEDECK; }
+
+    function reflectNote() {
+      var n = document.getElementById('sd-global-note');
+      var g = readG();
+      if (n && g) n.textContent = 'Global: mode ' + g.mode + ' · accent ' + (g.accent || '—') +
+        ' · glass ' + (g.glass !== false ? 'on' : 'off') + ' — the tracker mirrors these live.';
+    }
+
+    function applyG(g) {
+      var sd = SD();
+      if (!g || !sd || !sd.state || !sd.state.settings) return;
+      var st = sd.state.settings;
+      var wantDark = g.mode === 'device'
+        ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
+        : g.mode !== 'light';
+      if (wantDark && !isDarkTheme(st.theme)) st.theme = 'midnight';
+      if (!wantDark && isDarkTheme(st.theme)) st.theme = 'porcelain';
+      if (g.accent) st.accent = String(g.accent).toLowerCase();
+      if (sd.applyTheme) sd.applyTheme();
+      if (sd.writeLocal) sd.writeLocal();
+      reflectNote();
+    }
+
+    function publish() {
+      var sd = SD();
+      if (!sd || !sd.state || !sd.state.settings) return;
+      var st = sd.state.settings;
+      var g = readG() || { glass: true };
+      g.mode = isDarkTheme(st.theme) ? 'dark' : 'light';
+      g.accent = String(st.accent || '').toLowerCase();
+      g.palette = palByHex(g.accent);
+      writeG(g);
+      reflectNote();
+    }
+
+    function init() {
+      var sd = SD();
+      if (sd && sd.watchSave127) sd.watchSave127(publish);
+      window.addEventListener('storage', function (e) {
+        if (e.key !== GKEY || !e.newValue) return;
+        try { applyG(JSON.parse(e.newValue)); } catch (err) {}
+      });
+      if (window.matchMedia) {
+        var mq = matchMedia('(prefers-color-scheme: dark)');
+        var onFlip = function () { var g = readG(); if (g && g.mode === 'device') applyG(g); };
+        if (mq.addEventListener) mq.addEventListener('change', onFlip);
+        else if (mq.addListener) mq.addListener(onFlip);
+      }
+      var g0 = readG();
+      if (g0) applyG(g0); else publish();
+      console.log('[sitedeck v1.5] global settings bridge · window.SITEDECK_GLOBE127');
+    }
+
+    /* The app is a module: it creates window.SITEDECK BEFORE it hydrates
+       state.settings, so readiness must require the hydrated settings too. */
+    function ready() {
+      var sd = SD();
+      return !!(sd && sd.watchSave127 && sd.state && sd.state.settings && sd.applyTheme);
+    }
+    var tries = 0;
+    (function wait() {
+      if (ready()) { init(); return; }
+      if (++tries > 400) { console.warn('[sitedeck v1.5] bridge: app never became ready'); return; }
+      setTimeout(wait, 50);
+    })();
+
+    window.SITEDECK_GLOBE127 = { read: readG, apply: applyG, publish: publish, palByHex: palByHex };
+  })();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a630c46d3ff62055',t:'MTc5NjExNDIxOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a630c46d3ff62055',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
